@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>설문 리워드 서비스 런칭과 운영 자동화 | 이재민</title>
+  <meta name="description" content="설문 리워드 스타트업에서 진행한 MVP 런칭과 주문 처리 자동화 프로젝트입니다.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --bg-alt: #F7F7F8;
+      --text: #171719;
+      --text-2: #46474C;
+      --text-3: #70737C;
+      --blue: #0066FF;
+      --blue-hover: #005EEB;
+      --line: #E1E2E4;
+      --font: "Pretendard", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      font-size: 16px;
+      line-height: 26px;
+      letter-spacing: 0.0057em;
+      color: var(--text);
+      background: var(--bg);
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, h4, p, ol, ul, dl, dd, figure { margin: 0; }
+    a { color: var(--blue); text-underline-offset: 4px; }
+    a:hover { color: var(--blue-hover); }
+    :focus-visible { outline: 3px solid #0066FF; outline-offset: 3px; border-radius: 4px; }
+
+    /* 레이아웃 */
+    .wrap { max-width: 880px; margin: 0 auto; padding: 0 32px; }
+
+    /* 뒤로 가기 */
+    nav { padding-top: 24px; }
+    nav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      font-size: 15px;
+      line-height: 24px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    nav a:hover { text-decoration: underline; }
+
+    /* 헤더 */
+    header { padding-top: 24px; }
+    h1 {
+      font-size: 32px;
+      line-height: 44px;
+      letter-spacing: -0.0253em;
+      font-weight: 700;
+    }
+    .meta {
+      margin-top: 24px;
+      padding: 20px 24px;
+      background: var(--bg-alt);
+      border-radius: 16px;
+      display: grid;
+      grid-template-columns: 72px minmax(0, 1fr);
+      gap: 8px 16px;
+      font-size: 15px;
+      line-height: 24px;
+    }
+    .meta dt { color: var(--text-2); font-weight: 600; }
+    .meta dd { color: var(--text); }
+    .summary { margin-top: 24px; font-size: 18px; line-height: 28px; color: var(--text); }
+
+    /* 섹션 리듬 */
+    main section { margin-top: 48px; padding-top: 48px; border-top: 1px solid var(--line); }
+    h2 {
+      font-size: 24px;
+      line-height: 32px;
+      letter-spacing: -0.023em;
+      font-weight: 700;
+    }
+    h3 {
+      margin-top: 40px;
+      font-size: 18px;
+      line-height: 26px;
+      letter-spacing: -0.002em;
+      font-weight: 600;
+    }
+    h2 + h3 { margin-top: 24px; }
+    h4 { font-size: 16px; line-height: 24px; font-weight: 600; }
+    main p, main li { color: var(--text-2); }
+    main strong { color: var(--text); font-weight: 600; }
+    h2 + *:not(h3) { margin-top: 16px; }
+    h3 + * { margin-top: 12px; }
+    p + *, ul + *, ol + *, dl + *, .table-wrap + *, figure + *, .tracks + * { margin-top: 16px; }
+    main p + h3, main ul + h3, main ol + h3, main figure + h3, main .table-wrap + h3, main .note + h3, main .results + h3, main .tracks + h3 { margin-top: 40px; }
+    main ul, main ol { padding-left: 24px; }
+    main li + li { margin-top: 8px; }
+    main li ul { margin-top: 8px; }
+    .lead { color: var(--text); font-weight: 500; }
+
+    /* 단계 목록 */
+    .steps { list-style: none; padding: 0 !important; counter-reset: step; }
+    .steps li {
+      counter-increment: step;
+      position: relative;
+      padding: 16px 20px 16px 60px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+    .steps li + li { margin-top: 8px; }
+    .steps li::before {
+      content: counter(step);
+      position: absolute;
+      left: 20px;
+      top: 16px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--blue);
+      color: #FFFFFF;
+      font-size: 14px;
+      line-height: 26px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .steps b { display: block; color: var(--text); font-weight: 600; }
+    .steps span { display: block; margin-top: 4px; color: var(--text-2); }
+
+    /* 흐름(가로 단계) */
+    .flow { list-style: none; padding: 0 !important; display: flex; flex-wrap: wrap; gap: 8px; }
+    .flow li {
+      margin: 0 !important;
+      flex: 1 1 140px;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--bg-alt);
+      font-size: 15px;
+      line-height: 24px;
+      color: var(--text-2);
+    }
+    .flow b { display: block; font-weight: 600; color: var(--text); }
+
+    /* 두 갈래 비교 */
+    .tracks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .track { padding: 20px 24px; background: var(--bg-alt); border-radius: 16px; }
+    .track dl { margin-top: 12px; font-size: 15px; line-height: 24px; }
+    .track dt { font-weight: 600; color: var(--text-2); }
+    .track dd { margin-bottom: 12px; color: var(--text); }
+    .track dd:last-child { margin-bottom: 0; }
+
+    /* 표 */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 24px; }
+    caption { text-align: left; padding: 12px 16px; font-weight: 600; color: var(--text); border-bottom: 1px solid var(--line); }
+    th, td { padding: 12px 16px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+    tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
+    thead th { background: var(--bg-alt); font-weight: 700; color: var(--text); white-space: nowrap; }
+    tbody th { font-weight: 600; color: var(--text); white-space: nowrap; }
+    td { color: var(--text-2); }
+    table.numeric th:not(:first-child), table.numeric td:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    tr.hl td, td.hl { color: var(--text); font-weight: 600; }
+    td ul { padding-left: 18px !important; }
+    td li + li { margin-top: 4px !important; }
+
+    /* 그림 */
+    figure a { display: block; border-radius: 12px; }
+    figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--bg);
+    }
+    figcaption { margin-top: 8px; font-size: 14px; line-height: 20px; color: var(--text-2); }
+    figure + figure { margin-top: 32px; }
+
+    .note {
+      padding: 12px 16px;
+      background: var(--bg-alt);
+      border-radius: 12px;
+      font-size: 15px;
+      line-height: 24px;
+      color: var(--text-2);
+    }
+
+    /* 핵심 성과 카드 */
+    .results { list-style: none; padding: 0 !important; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .results li {
+      margin: 0 !important;
+      padding: 20px 24px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+    }
+    .results li.wide { grid-column: 1 / -1; }
+    .results .num { display: block; font-size: 22px; line-height: 30px; letter-spacing: -0.019em; font-weight: 700; color: var(--blue); font-variant-numeric: tabular-nums; }
+    .results b { display: block; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--text); }
+    .results .num + b { margin-top: 4px; }
+    .results .desc { display: block; margin-top: 4px; font-size: 15px; line-height: 24px; color: var(--text-2); }
+
+    /* 사용 기술 */
+    .skills { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 16px; }
+    .skills dt { font-weight: 600; color: var(--text); }
+    .skills dd { color: var(--text-2); }
+
+    /* 푸터 */
+    footer { margin-top: 64px; border-top: 1px solid var(--line); }
+    footer .wrap {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px 24px;
+      padding-top: 32px;
+      padding-bottom: 48px;
+      font-size: 15px;
+      line-height: 24px;
+      color: var(--text-2);
+    }
+    footer a { font-weight: 600; }
+
+    @media (max-width: 600px) {
+      .wrap { padding: 0 20px; }
+      .meta { padding: 16px 20px; }
+      .tracks, .results { grid-template-columns: 1fr; }
+      .skills { grid-template-columns: 1fr; gap: 0; }
+      .skills dd + dt { margin-top: 12px; }
+      th, td { padding: 10px 12px; }
+      caption { padding: 10px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+  <nav aria-label="페이지 이동">
+    <a href="index.html#projects">← 메인으로 돌아가기</a>
+  </nav>
+
+  <header>
+      <h1>설문 리워드 서비스 런칭과 운영 자동화</h1>
+      <dl class="meta">
+        <dt>기간</dt><dd>2025.11.10 ~ 12.05 (4주)</dd>
+        <dt>소속</dt><dd>설문 리워드 스타트업, 데이터 분석 인턴</dd>
+        <dt>역할</dt><dd>서비스 기획, 데이터 엔지니어링, 운영 자동화, 그로스 마케팅</dd>
+        <dt>기여</dt><dd>가격 정책 재설계, 크리에이터 데이터 수집, 주문 처리 자동화와 업무 매뉴얼(SOP) 구축</dd>
+      </dl>
+      <p class="summary">설문 리워드 광고 서비스의 MVP를 런칭했습니다. 가격 구조를 티어형 패키지로 바꾸고, 주문 처리 흐름을 자동화해 운영 리소스를 90% 줄였습니다.</p>
+  </header>
+
+  <main>
+    <section aria-labelledby="s-bg">
+        <h2 id="s-bg">배경과 목표</h2>
+        <ul>
+          <li><strong>배경</strong>: 견적 시스템이 복잡하고 운영을 손으로 처리했습니다. 그래서 고객이 처음 쓰기 어려웠고, 업무도 비효율적이었습니다.</li>
+          <li><strong>목표</strong>: 데이터를 근거로 가격 경쟁력을 확보해 신규 플랫폼(MVP)을 런칭하고, 자동화 시스템을 구축합니다.</li>
+        </ul>
+
+        <h3>5단계 로드맵</h3>
+        <ol class="steps">
+          <li><b>[기획] BM 피벗</b><span>시장 니즈에 맞춰 가격 정책을 고도화했습니다. 단순 최저가에서 티어별 패키지로 바꿨습니다.</span></li>
+          <li><b>[데이터] 바이럴 시딩</b><span>Python으로 초기 확산을 위한 SNS 크리에이터 데이터를 수집했습니다.</span></li>
+          <li><b>[전략] 성장 지표 설계</b><span>자생적 성장을 위해 AHA Moment를 정의하고 Viral Loop를 설계했습니다.</span></li>
+          <li><b>[운영] 자동화</b><span>n8n 자동화와 사람의 검수(Human QC)를 결합해 운영 리소스를 줄였습니다.</span></li>
+          <li><b>[결과] 시스템 표준화</b><span>MVP를 런칭하고 업무 매뉴얼(SOP)을 팀 자산으로 남겼습니다.</span></li>
+        </ol>
+    </section>
+
+    <section aria-labelledby="s-process">
+        <h2 id="s-process">진행 과정</h2>
+
+        <h3>1. [기획] BM 피벗: 티어형 패키지 도입</h3>
+        <p class="lead">고객 니즈를 검증해, 수익성을 높이는 패키지 모델로 비즈니스 모델을 바꿨습니다.</p>
+        <ul>
+          <li><strong>초기 가설</strong>: 문항당 15원 가격</li>
+          <li><strong>검증</strong>: 기업 고객은 예산을 미리 예측하고 싶어 한다는 점을 확인했습니다.</li>
+          <li><strong>결과</strong>: Basic부터 VIP까지 패키지를 도입했습니다.</li>
+          <li><strong>효과</strong>: 마케팅 DB 수집 기능을 함께 묶어 진입 장벽을 없애고, 객단가 상승을 유도했습니다.</li>
+        </ul>
+        <div class="table-wrap" role="region" aria-label="경쟁사와 가격 구조 비교 표" tabindex="0">
+          <table>
+            <caption>경쟁사 옵션형과 우리 서비스 티어형 비교</caption>
+            <thead>
+              <tr><th scope="col">구분</th><th scope="col">경쟁사 (옵션형)</th><th scope="col">우리 서비스 (티어형)</th><th scope="col">고객 가치</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">견적 방식</th><td>기본료 + 문항당 + 타겟팅당 (복잡)</td><td class="hl">Basic / Standard / Premium / VIP</td><td>의사결정 시간 단축</td></tr>
+              <tr><th scope="row">타겟팅</th><td>옵션별 추가 비용 발생</td><td class="hl">Standard: 인구통계<br>Premium: 인구통계, 소득·소비 여력, 직업, 관심사<br>VIP: 커스텀 앱·위치 타겟 외 11개 상세 타겟</td><td>추가 비용 고민 해결</td></tr>
+              <tr><th scope="row">제공 가치</th><td>단순 결과 데이터 제공</td><td class="hl">설문 + 마케팅(DB 수집)</td><td>마케팅 도구로 확장</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>경쟁사 분석은 설문 업체 컨택 리스트를 정리해 진행했습니다.</p>
+
+        <h3>2. [데이터·전략] 데이터 확보와 성장 지표 설계</h3>
+        <p class="lead">데이터로 대상을 좁혀, 바이럴 마케팅의 시작점이 될 크리에이터(Seeder)를 확보했습니다.</p>
+        <ul>
+          <li><strong>바이럴 시딩 목적</strong>: 광고비 없이 자발적 확산(Viral Loop)을 일으킬 초기 크리에이터를 찾습니다.</li>
+          <li><strong>실행</strong>: 서비스와 관련된 크리에이터의 팔로워 수와 반응률 데이터를 크롤링해 리스트로 만들었습니다. 크리에이터 100명의 데이터를 확보했습니다.</li>
+          <li><strong>AHA Moment</strong>: "가입 후 설문 생성"을 핵심 지표로 정의했습니다.</li>
+          <li><strong>전략</strong>: 초기 유저의 리텐션을 확보하고, PMF(Product-Market Fit)를 검증하는 시나리오를 설계했습니다.</li>
+        </ul>
+        <figure>
+          <a href="img/projects/survey-1.png"><img src="img/projects/survey-1.png" alt="Python 크롤러 실행 로그. 로그인 후 검색 페이지에서 게시물 100개를 수집해 CSV 파일로 저장한 과정" width="645" height="630" loading="lazy"></a>
+          <figcaption>Python 크롤러 실행 로그. 게시물 100개를 수집해 CSV로 저장했습니다. 계정 ID와 게시물 내용, 주소는 흐리게 처리했습니다.</figcaption>
+        </figure>
+        <figure>
+          <a href="img/projects/survey-2.png"><img src="img/projects/survey-2.png" alt="수집한 크리에이터 리스트 표. 구독자 수, 최근 1개월 평균 조회·좋아요·댓글 수, 예상 타겟층, 해시태그, 업로드 주기, 누적 조회수, 영상 수 열" width="1600" height="560" loading="lazy"></a>
+          <figcaption>크리에이터 리스트. 구독자 수, 최근 1개월 평균 반응, 예상 타겟층, 업로드 주기를 정리했습니다. 채널명, ID, 주소, 이메일은 흐리게 처리했습니다.</figcaption>
+        </figure>
+
+        <h3>3. [운영] 주문 처리 자동화</h3>
+        <p class="lead">반복 작업은 시스템이 맡고, 사람은 검수와 판단만 하는 자동화를 만들었습니다.</p>
+        <ul>
+          <li><strong>배경</strong>: 생성된 설문 데이터를 고객사 주문 양식에 맞춰 작성하고, 담당자에게 메일로 보내야 했습니다. 단순 반복 업무였습니다.</li>
+          <li><strong>결과</strong>: 매일 60분이 걸리던 반복 마감 업무를 자동화했습니다. 사람은 검수와 판단에만 집중합니다.</li>
+          <li><strong>효과</strong>: 휴먼 에러를 막고, 적은 인력으로 많은 주문을 처리할 수 있게 됐습니다.</li>
+        </ul>
+        <ol class="flow" aria-label="자동화 흐름">
+          <li><b>Mac Automator</b>로컬 파일 감지</li>
+          <li><b>n8n</b>데이터 파싱, 양식 변환</li>
+          <li><b>Google API</b>주문 시트 생성</li>
+          <li><b>Gmail</b>자동 발송</li>
+          <li><b>Slack</b>에러 알림</li>
+        </ol>
+        <figure>
+          <a href="img/projects/survey-3.png"><img src="img/projects/survey-3.png" alt="n8n 워크플로 화면. 구글 드라이브 파일 감지, 파일 다운로드, CSV 추출, 코드 변환, 반복 처리, 시트 복사와 수정, 메일 발송 노드와 별도의 오류 알림 워크플로" width="1114" height="595" loading="lazy"></a>
+          <figcaption>n8n 워크플로. 위 두 줄은 주문 시트를 만들고 메일로 보내는 하나의 흐름이고, 아래는 오류가 나면 Slack으로 알리는 흐름입니다.</figcaption>
+        </figure>
+        <figure>
+          <a href="img/projects/survey-4.png"><img src="img/projects/survey-4.png" alt="자동 발송된 주문 메일과 Slack 오류 알림 화면. 알림에는 실패한 워크플로, 문제가 생긴 노드, 에러 내용이 표시됨" width="1100" height="460" loading="lazy"></a>
+          <figcaption>왼쪽은 엑셀 파일을 첨부해 자동 발송한 메일, 오른쪽은 Slack 오류 알림입니다. 고객사 이름, 수신자, 첨부 파일은 흐리게 처리했습니다.</figcaption>
+        </figure>
+        <p>업무 가이드라인은 Notion에 정리했습니다.</p>
+
+        <h3>4. [결과] 시스템 표준화: 업무 매뉴얼(SOP)</h3>
+        <p class="lead">개인의 경험을 조직의 자산으로 남기도록 SOP(표준 운영 절차)를 만들었습니다.</p>
+        <ul>
+          <li><strong>SOP 흐름</strong>: 주문 시트 생성 → 검수 및 확정 → 일괄 발송 → 완료 및 아카이빙</li>
+          <li><strong>확장성</strong>: 담당자 1명이 하루 수백 건의 주문을 처리할 수 있는 구조를 만들었습니다.</li>
+        </ul>
+        <div class="table-wrap" role="region" aria-label="SOP 단계별 표" tabindex="0">
+          <table>
+            <caption>SOP 단계별 내용, KPI, SLA</caption>
+            <thead>
+              <tr><th scope="col">단계</th><th scope="col">내용</th><th scope="col">KPI</th><th scope="col">SLA</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">1. 주문 시트 생성</th>
+                <td><ul>
+                  <li>15:00~17:00, 서비스 웹에서 그날 접수된 설문 결과(.csv)를 다운로드합니다.</li>
+                  <li>Automator가 구글 드라이브 지정 폴더로 자동 업로드합니다.</li>
+                  <li>n8n이 업로드를 바로 감지해 데이터를 정제하고, 고객사 양식에 맞춰 엑셀 파일을 만듭니다.</li>
+                </ul></td>
+                <td>생성 정확도 100%</td>
+                <td>업로드 후 1분 이내 실행</td>
+              </tr>
+              <tr>
+                <th scope="row">2. 검수 및 확정</th>
+                <td><ul>
+                  <li>17:00까지 생성된 설문을 검수합니다. 예산, 일정, 타겟팅, 오타를 점검합니다.</li>
+                  <li>오류가 있으면 파일을 지우고 원본을 고쳐 다시 업로드합니다.</li>
+                  <li>정상이면 폴더에 그대로 둡니다(발송 대기).</li>
+                </ul></td>
+                <td>검수 완료율 100%</td>
+                <td>17시 이전 검수 마감</td>
+              </tr>
+              <tr>
+                <th scope="row">3. 일괄 발송</th>
+                <td><ul>
+                  <li>매일 17:00에 Schedule Trigger가 실행됩니다.</li>
+                  <li>검수가 끝난 엑셀 파일을 모두 모아 고객사 담당자에게 메일로 첨부해 보냅니다.</li>
+                </ul></td>
+                <td>발송 지연 0건</td>
+                <td>17시 정각 실행</td>
+              </tr>
+              <tr>
+                <th scope="row">4. 완료 및 아카이빙</th>
+                <td><ul>
+                  <li>발송된 파일은 제출 완료 폴더로 자동 이동해 관리합니다.</li>
+                  <li>운영팀은 발송 완료 여부를 확인하고 업무를 마칩니다.</li>
+                </ul></td>
+                <td>중복 발송 0건</td>
+                <td>생성 후 발송</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>5. [결과] MVP 런칭과 결과 검증</h3>
+        <ul>
+          <li>통신사 계열 고객사의 패널과 연동한 플랫폼으로 MVP 테스트를 마쳤습니다.</li>
+          <li>제휴 앱에 설문 광고를 노출했습니다.</li>
+          <li>실제 테스트로 공공기관 서비스 이용 만족도 조사를 진행했습니다. 총 응답자는 1,917명이었습니다.</li>
+        </ul>
+        <figure>
+          <a href="img/projects/survey-5.png"><img src="img/projects/survey-5.png" alt="제휴 앱에 노출된 설문 광고 화면. 30초 설문하고 포인트 받기 배너와 미션 상세 화면" width="762" height="750" loading="lazy"></a>
+          <figcaption>제휴 앱에 노출된 MVP 설문 광고. 서비스 로고, 서비스명, 통신사 표시는 흐리게 처리했습니다.</figcaption>
+        </figure>
+        <figure>
+          <a href="img/projects/survey-6.png"><img src="img/projects/survey-6.png" alt="공공기관 서비스 이용 만족도 조사 결과 화면. 총 예산 696,000, 총 응답자 1,917, 1인당 비용 363, AI 분석 리포트와 선호 정보 채널 응답 비율 차트" width="1000" height="770" loading="lazy"></a>
+          <figcaption>테스트 결과 화면. 총 예산 696,000, 총 응답자 1,917명, 1인당 비용 363이 표시되고, AI 분석 리포트와 문항별 응답 비율을 볼 수 있습니다.</figcaption>
+        </figure>
+    </section>
+
+    <section aria-labelledby="s-result">
+        <h2 id="s-result">핵심 성과</h2>
+        <ul class="results">
+          <li class="wide"><span class="num">90%</span><b>운영 리소스 절감</b><span class="desc">반복 마감 업무를 자동화하고, 사람은 검수만 합니다.</span></li>
+          <li><span class="num">100명</span><b>크리에이터 데이터 확보</b><span class="desc">Python 크롤링으로 바이럴용 크리에이터 데이터 확보</span></li>
+          <li><span class="num">4단계 SOP</span><b>업무 표준화</b><span class="desc">담당자 1명이 하루 수백 건을 처리하는 구조</span></li>
+        </ul>
+        <ul>
+          <li><strong>BM 고도화</strong>: 단순 최저가 전략에서 티어별 패키지 모델로 바꿔 수익성을 개선했습니다.</li>
+          <li><strong>마케팅 효율화</strong>: Viral Loop를 위한 크리에이터 100명의 데이터를 확보했습니다.</li>
+          <li><strong>운영 효율화</strong>: n8n 자동화로 반복 업무를 없애고 SOP를 구축했습니다.</li>
+        </ul>
+        <h3>회고</h3>
+        <p>기술은 단순한 효율화를 넘어, 비즈니스 구조(Unit Economics)를 개선하는 핵심 도구라는 점을 체감했습니다.</p>
+    </section>
+
+    <section aria-labelledby="s-tools">
+        <h2 id="s-tools">사용 기술</h2>
+        <dl class="skills">
+          <dt>데이터·개발</dt>
+          <dd>Python(크롤링), SQL</dd>
+          <dt>자동화</dt>
+          <dd>n8n, Mac Automator, Slack API, OAuth 2.0</dd>
+          <dt>협업</dt>
+          <dd>Notion, Excel</dd>
+        </dl>
+    </section>
+  </main>
+  </div>
+
+  <footer>
+    <div class="wrap">
+      <span>이재민</span>
+      <a href="https://github.com/jaeminlee93/jaeminlee93.github.io">GitHub에서 소스 보기</a>
+    </div>
+  </footer>
+</body>
+</html>

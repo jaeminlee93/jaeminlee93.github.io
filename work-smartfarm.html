@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>스마트팜 착유 로봇 센서 이상 탐지와 모니터링 대시보드 | 이재민</title>
+  <meta name="description" content="스마트팜 착유 로봇 센서 데이터로 질병과 설비 이상을 조기에 찾고, 사용자별 Tableau 대시보드 3종을 만든 프로젝트입니다.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --bg-alt: #F7F7F8;
+      --text: #171719;
+      --text-2: #46474C;
+      --text-3: #70737C;
+      --blue: #0066FF;
+      --blue-hover: #005EEB;
+      --line: #E1E2E4;
+      --font: "Pretendard", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      font-size: 16px;
+      line-height: 26px;
+      letter-spacing: 0.0057em;
+      color: var(--text);
+      background: var(--bg);
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, h4, p, ol, ul, dl, dd, figure { margin: 0; }
+    a { color: var(--blue); text-underline-offset: 4px; }
+    a:hover { color: var(--blue-hover); }
+    :focus-visible { outline: 3px solid #0066FF; outline-offset: 3px; border-radius: 4px; }
+
+    /* 레이아웃 */
+    .wrap { max-width: 880px; margin: 0 auto; padding: 0 32px; }
+
+    /* 뒤로 가기 */
+    nav { padding-top: 24px; }
+    nav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      font-size: 15px;
+      line-height: 24px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    nav a:hover { text-decoration: underline; }
+
+    /* 헤더 */
+    header { padding-top: 24px; }
+    h1 {
+      font-size: 32px;
+      line-height: 44px;
+      letter-spacing: -0.0253em;
+      font-weight: 700;
+    }
+    .meta {
+      margin-top: 24px;
+      padding: 20px 24px;
+      background: var(--bg-alt);
+      border-radius: 16px;
+      display: grid;
+      grid-template-columns: 72px minmax(0, 1fr);
+      gap: 8px 16px;
+      font-size: 15px;
+      line-height: 24px;
+    }
+    .meta dt { color: var(--text-2); font-weight: 600; }
+    .meta dd { color: var(--text); }
+    .summary { margin-top: 24px; font-size: 18px; line-height: 28px; color: var(--text); }
+
+    /* 섹션 리듬 */
+    main section { margin-top: 48px; padding-top: 48px; border-top: 1px solid var(--line); }
+    h2 {
+      font-size: 24px;
+      line-height: 32px;
+      letter-spacing: -0.023em;
+      font-weight: 700;
+    }
+    h3 {
+      margin-top: 40px;
+      font-size: 18px;
+      line-height: 26px;
+      letter-spacing: -0.002em;
+      font-weight: 600;
+    }
+    h2 + h3 { margin-top: 24px; }
+    h4 { font-size: 16px; line-height: 24px; font-weight: 600; }
+    main p, main li { color: var(--text-2); }
+    main strong { color: var(--text); font-weight: 600; }
+    h2 + *:not(h3) { margin-top: 16px; }
+    h3 + * { margin-top: 12px; }
+    p + *, ul + *, ol + *, dl + *, .table-wrap + *, figure + *, .tracks + * { margin-top: 16px; }
+    main p + h3, main ul + h3, main ol + h3, main figure + h3, main .table-wrap + h3, main .note + h3, main .results + h3, main .tracks + h3 { margin-top: 40px; }
+    main ul, main ol { padding-left: 24px; }
+    main li + li { margin-top: 8px; }
+    main li ul { margin-top: 8px; }
+    .lead { color: var(--text); font-weight: 500; }
+
+    /* 단계 목록 */
+    .steps { list-style: none; padding: 0 !important; counter-reset: step; }
+    .steps li {
+      counter-increment: step;
+      position: relative;
+      padding: 16px 20px 16px 60px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+    .steps li + li { margin-top: 8px; }
+    .steps li::before {
+      content: counter(step);
+      position: absolute;
+      left: 20px;
+      top: 16px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--blue);
+      color: #FFFFFF;
+      font-size: 14px;
+      line-height: 26px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .steps b { display: block; color: var(--text); font-weight: 600; }
+    .steps span { display: block; margin-top: 4px; color: var(--text-2); }
+
+    /* 흐름(가로 단계) */
+    .flow { list-style: none; padding: 0 !important; display: flex; flex-wrap: wrap; gap: 8px; }
+    .flow li {
+      margin: 0 !important;
+      flex: 1 1 140px;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--bg-alt);
+      font-size: 15px;
+      line-height: 24px;
+      color: var(--text-2);
+    }
+    .flow b { display: block; font-weight: 600; color: var(--text); }
+
+    /* 두 갈래 비교 */
+    .tracks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .track { padding: 20px 24px; background: var(--bg-alt); border-radius: 16px; }
+    .track dl { margin-top: 12px; font-size: 15px; line-height: 24px; }
+    .track dt { font-weight: 600; color: var(--text-2); }
+    .track dd { margin-bottom: 12px; color: var(--text); }
+    .track dd:last-child { margin-bottom: 0; }
+
+    /* 표 */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 24px; }
+    caption { text-align: left; padding: 12px 16px; font-weight: 600; color: var(--text); border-bottom: 1px solid var(--line); }
+    th, td { padding: 12px 16px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+    tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
+    thead th { background: var(--bg-alt); font-weight: 700; color: var(--text); white-space: nowrap; }
+    tbody th { font-weight: 600; color: var(--text); white-space: nowrap; }
+    td { color: var(--text-2); }
+    table.numeric th:not(:first-child), table.numeric td:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    tr.hl td, td.hl { color: var(--text); font-weight: 600; }
+    td ul { padding-left: 18px !important; }
+    td li + li { margin-top: 4px !important; }
+
+    /* 그림 */
+    figure a { display: block; border-radius: 12px; }
+    figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--bg);
+    }
+    figcaption { margin-top: 8px; font-size: 14px; line-height: 20px; color: var(--text-2); }
+    figure + figure { margin-top: 32px; }
+
+    .note {
+      padding: 12px 16px;
+      background: var(--bg-alt);
+      border-radius: 12px;
+      font-size: 15px;
+      line-height: 24px;
+      color: var(--text-2);
+    }
+
+    /* 핵심 성과 카드 */
+    .results { list-style: none; padding: 0 !important; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .results li {
+      margin: 0 !important;
+      padding: 20px 24px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+    }
+    .results li.wide { grid-column: 1 / -1; }
+    .results .num { display: block; font-size: 22px; line-height: 30px; letter-spacing: -0.019em; font-weight: 700; color: var(--blue); font-variant-numeric: tabular-nums; }
+    .results b { display: block; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--text); }
+    .results .num + b { margin-top: 4px; }
+    .results .desc { display: block; margin-top: 4px; font-size: 15px; line-height: 24px; color: var(--text-2); }
+
+    /* 사용 기술 */
+    .skills { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 16px; }
+    .skills dt { font-weight: 600; color: var(--text); }
+    .skills dd { color: var(--text-2); }
+
+    /* 푸터 */
+    footer { margin-top: 64px; border-top: 1px solid var(--line); }
+    footer .wrap {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px 24px;
+      padding-top: 32px;
+      padding-bottom: 48px;
+      font-size: 15px;
+      line-height: 24px;
+      color: var(--text-2);
+    }
+    footer a { font-weight: 600; }
+
+    @media (max-width: 600px) {
+      .wrap { padding: 0 20px; }
+      .meta { padding: 16px 20px; }
+      .tracks, .results { grid-template-columns: 1fr; }
+      .skills { grid-template-columns: 1fr; gap: 0; }
+      .skills dd + dt { margin-top: 12px; }
+      th, td { padding: 10px 12px; }
+      caption { padding: 10px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav aria-label="페이지 이동">
+      <a href="index.html#projects">← 메인으로 돌아가기</a>
+    </nav>
+
+    <header>
+      <h1>스마트팜 착유 로봇 센서 데이터 기반 이상 탐지와 모니터링 대시보드</h1>
+      <dl class="meta">
+        <dt>기간</dt>
+        <dd>2025.07.31 ~ 2025.08.14 (약 2주)</dd>
+        <dt>인원</dt>
+        <dd>4명 (데이터 분석 교육 과정 팀 프로젝트)</dd>
+        <dt>역할</dt>
+        <dd>팀장</dd>
+        <dt>기여</dt>
+        <dd>데이터 전처리, 이상 탐지 로직 설계, Tableau 대시보드 3종 전부 직접 구현</dd>
+      </dl>
+      <p class="summary">스마트팜 기업의 착유 로봇 센서 데이터로 젖소의 질병과 설비 고장을 미리 찾아내는 프로젝트입니다. 농장주와 설비팀이 각자 필요한 정보를 바로 볼 수 있도록 「스마트팜 통합 관제 대시보드」 3종을 만들었고, 우수상을 받았습니다.</p>
+    </header>
+
+    <main>
+      <section aria-labelledby="sec-goal">
+        <h2 id="sec-goal">배경과 목표</h2>
+        <h3>배경</h3>
+        <p>농장은 경험과 직관에 기대어 문제가 생긴 뒤에 대응하고 있었습니다. 그래서 질병과 고장 대응이 늦어지고 생산성이 떨어졌습니다.</p>
+        <h3>목표</h3>
+        <ul>
+          <li>센서 데이터로 이상 징후를 일찍 찾아냅니다(Early Detection).</li>
+          <li>농장주와 설비팀에게 각각 맞춘 의사결정 대시보드를 만듭니다.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="sec-process">
+        <h2 id="sec-process">진행 과정</h2>
+        <p>데이터 기반 실행 단계는 다섯 단계로 나눴습니다.</p>
+        <ol class="steps">
+          <li><b>데이터 신뢰성 확보</b><span>중복 데이터(Data Doubling)를 위도·경도로 분석해 말이 안 되는 데이터(도심지 농장)를 지우고 분석 기반을 마련했습니다.</span></li>
+          <li><b>도메인 기반 피처 정의</b><span>논문과 리서치로 설명 없는 센서 데이터 가운데 핵심 변수(전도도, 공기흐름, 온도)를 찾아 다시 정의했습니다.</span></li>
+          <li><b>이원화된 탐지 로직</b><span>이상 징후를 생체 이상(IQR 통계 기법)과 기계 결함(논리적 가설)으로 나눠 오탐지를 줄이는 알고리즘을 설계했습니다.</span></li>
+          <li><b>타겟 맞춤형 대시보드</b><span>농장주(개체 관리)와 설비팀(유지 보수)의 KPI를 나눠 대시보드 3종(농장 전체 현황 / 개체 관리 / 설비팀 이상 탐지)을 만들었습니다.</span></li>
+          <li><b>선제적 의사결정 지원</b><span>사후 대응에서 데이터 기반 조기 경보(Early Warning) 체계로 바꿔 골든타임을 확보할 수 있음을 보였습니다.</span></li>
+        </ol>
+
+        <h3>1. 데이터 신뢰성 확보</h3>
+        <p><strong>문제</strong></p>
+        <ul>
+          <li>센서 데이터에 중복(Data Doubling) 현상이 있었고, 컬럼 설명도 없었습니다.</li>
+          <li>출처가 불분명하고 말이 안 되는 위치 데이터가 섞여 있었습니다.</li>
+        </ul>
+        <p><strong>해결</strong></p>
+        <ul>
+          <li>좌표를 거꾸로 추적했더니 한 농장이 축산업이 불가능한 도심에 있었습니다. 폐쇄된 농장으로 가정하고 이 농장(20261) 데이터를 지웠습니다.</li>
+          <li>도메인 리서치로 공기흐름, 전도도, 온도를 유방염 진단의 핵심 변수(Feature)로 정했습니다.</li>
+        </ul>
+        <figure>
+          <a href="img/projects/smartfarm-1.png">
+            <img src="img/projects/smartfarm-1.png" width="1402" height="596" loading="lazy" alt="중복 데이터 확인 차트, 농장별 개체 수 집계 코드, 농가 위치 지도. 20261 농장이 서울 근교 도심지에 있어 폐쇄로 가정하고 삭제했다는 표시">
+          </a>
+          <figcaption>중복 데이터를 확인하고, 농가 위치를 지도에 찍어 도심지에 있는 20261 농장을 삭제한 과정</figcaption>
+        </figure>
+
+        <h3>2. IQR 기반 이원화 탐지 로직 (Two-Track Interpretation)</h3>
+        <p>최종 기준 컬럼은 전도도, 온도, 공기흐름입니다. 세 컬럼 모두 p-value가 0에 가까워(&lt; 0.05) 정규분포를 따르지 않았습니다. 그래서 신뢰구간이나 Z-score 대신 IQR로 이상치 상한선과 하한선을 정했습니다.</p>
+        <p>전도도는 우유 속 이온 농도에 따라 전류가 흐르는 정도입니다. 전도도가 높아지면 유방염을 의심합니다. 정상 범위는 우유 온도 25°C 기준 4–6 mS/cm, 39°C 기준 5.14–7.72 mS/cm입니다.</p>
+        <div class="tracks">
+          <div class="track">
+            <h4>Case A. 생체 이상(질병) 탐지</h4>
+            <dl>
+              <dt>지표</dt>
+              <dd>전도도, 온도, 유지방, 유단백</dd>
+              <dt>해석</dt>
+              <dd>전도도·온도가 상한선을 넘으면 ‘유방염 주의’로 진단합니다. 유지방·유단백이 하한선 아래면 ‘개체 관리’로 진단합니다.</dd>
+            </dl>
+          </div>
+          <div class="track">
+            <h4>Case B. 기계·설비 이상 탐지</h4>
+            <dl>
+              <dt>지표</dt>
+              <dd>공기흐름, 전도도</dd>
+              <dt>해석</dt>
+              <dd>공기흐름 저하는 진공 압력 누설이나 펌프 이상으로 봅니다. 전도도가 계속 낮으면 센서 감도 저하나 캘리브레이션 오류 같은 ‘기계적 결함’으로 판단합니다.</dd>
+            </dl>
+          </div>
+        </div>
+        <figure>
+          <a href="img/projects/smartfarm-2.png">
+            <img src="img/projects/smartfarm-2.png" width="768" height="614" loading="lazy" alt="전도도 설명과 정상 범위, 농가별 전도도 박스플롯, 최종 기준 컬럼(전도도, 온도, 공기흐름)과 IQR 기반 이상치 기준 선정 근거">
+          </a>
+          <figcaption>농가별 전도도 박스플롯과 IQR 기준을 고른 근거</figcaption>
+        </figure>
+
+        <h3>3. 사용자별 맞춤형 대시보드 구현</h3>
+        <p>대시보드 3종은 모두 제가 직접 만들었습니다. Tableau는 이 프로젝트에서 처음 써 본 도구였습니다. AI와 웹 검색으로 사용법을 익히며 만들었습니다.</p>
+        <ul>
+          <li><strong>농장 전체 생산성 모니터링(Farm Overview)</strong>: 농장주가 총 매출, 착유량, 유방염 의심 개체 수 같은 핵심 KPI를 한눈에 봅니다.</li>
+          <li><strong>질병 조기 탐지 및 개체 관리(Health Analytics)</strong>: 개체별 유단백, 유지방, 온도, 전도도 추이를 시계열로 봅니다.</li>
+          <li><strong>이상 장비 관제 및 유지보수(Facility Map)</strong>: 설비팀이 전국 농장의 이상 발생 위치와 건수를 지도와 차트로 봅니다.</li>
+        </ul>
+        <figure>
+          <a href="img/projects/smartfarm-3.png">
+            <img src="img/projects/smartfarm-3.png" width="1185" height="1179" loading="lazy" alt="Tableau 대시보드 3종 화면. 위는 농장 전체 현황(매출, 착유량, 유방염 의심 개체, 일자별 착유량), 가운데는 개체 관리(유단백, 유지방, 온도, 전도도 추이), 아래는 설비팀 이상 탐지(타임라인, 발생 건수, 이상 발생 지도). 사람 사진과 이름, 로고, 농장 연락처는 흐리게 처리">
+          </a>
+          <figcaption>직접 만든 Tableau 대시보드 3종. 개인정보와 로고는 흐리게 처리했습니다.</figcaption>
+        </figure>
+      </section>
+
+      <section aria-labelledby="sec-result">
+        <h2 id="sec-result">핵심 성과</h2>
+        <ul class="results">
+          <li><b>우수상 수상</b><span class="desc">"현업에 바로 써도 될 것 같다"는 평가를 받았습니다.</span></li>
+          <li><b>데이터 신뢰도 확보</b><span class="desc">중복 데이터에서 말이 안 되는 데이터(도심지 농장)를 지워 분석 정확도를 높였습니다.</span></li>
+          <li><b>이상 탐지 로직 구현</b><span class="desc">통계 기법과 기계적 결함 가설을 합쳐 질병과 설비 오류를 따로 찾는 로직을 설계했습니다.</span></li>
+          <li><b>의사결정 최적화</b><span class="desc">농장주와 설비팀으로 대상을 나눈 대시보드 3종으로 선제적 대응 체계를 마련했습니다.</span></li>
+        </ul>
+
+        <h3>농장 전체 생산성 모니터링 (Farm Overview)</h3>
+        <ul>
+          <li>직관적 현황 파악: 핵심 KPI를 시각화해 데이터 비전문가인 농장주도 정보를 쉽게 봅니다.</li>
+          <li>우선순위 도출: ‘조사료 에너지 부족’과 ‘유방염 위험’ 개체 수를 세어 관리합니다.</li>
+        </ul>
+
+        <h3>질병 조기 탐지 및 개체 관리 (Health Analytics)</h3>
+        <ul>
+          <li>질병 조기 경보: IQR 상한(High)을 넘는 전도도·온도 이상 개체를 찾아 유방염 발병 전 ‘골든타임’을 확보합니다.</li>
+          <li>정밀 진단 지원: 개체별 섭취량, 활동량, 착유량 추이를 시계열로 보여 줘 진료 정확도와 효율을 높입니다.</li>
+        </ul>
+
+        <h3>이상 장비 관제 및 유지보수 최적화 (Facility Map)</h3>
+        <ul>
+          <li>오탐지 최소화: IQR 하한(Low) 이탈(공기흐름·전도도 저하) 패턴을 ‘기계 결함’으로 정의해 불필요한 출동을 줄입니다.</li>
+          <li>운영 리소스 최적화: 전국 농장의 이상 발생 빈도를 지도에 표시해 점검 엔지니어의 이동 동선과 일정을 최적화합니다.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="sec-skill">
+        <h2 id="sec-skill">사용 기술</h2>
+        <dl class="skills">
+          <dt>분석</dt>
+          <dd>Python (Pandas, Scikit-learn)</dd>
+          <dt>시각화</dt>
+          <dd>Tableau, Matplotlib, Seaborn</dd>
+          <dt>협업</dt>
+          <dd>Notion, Figma</dd>
+        </dl>
+      </section>
+    </main>
+
+  </div>
+
+  <footer>
+    <div class="wrap">
+      <span>이재민</span>
+      <a href="https://github.com/jaeminlee93/jaeminlee93.github.io">GitHub에서 소스 보기</a>
+    </div>
+  </footer>
+</body>
+</html>

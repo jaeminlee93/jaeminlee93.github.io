@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>광고 소진 최적화 분석 | 이재민</title>
+  <meta name="description" content="광고 플랫폼 기업 데이터로 어뷰징 탐지, 광고 분류 재정의, 전환율 예측 모델, 대시보드와 매체 추천 시스템을 만든 프로젝트입니다.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --bg-alt: #F7F7F8;
+      --text: #171719;
+      --text-2: #46474C;
+      --text-3: #70737C;
+      --blue: #0066FF;
+      --blue-hover: #005EEB;
+      --line: #E1E2E4;
+      --font: "Pretendard", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      font-size: 16px;
+      line-height: 26px;
+      letter-spacing: 0.0057em;
+      color: var(--text);
+      background: var(--bg);
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, h4, p, ol, ul, dl, dd, figure { margin: 0; }
+    a { color: var(--blue); text-underline-offset: 4px; }
+    a:hover { color: var(--blue-hover); }
+    :focus-visible { outline: 3px solid #0066FF; outline-offset: 3px; border-radius: 4px; }
+
+    /* 레이아웃 */
+    .wrap { max-width: 880px; margin: 0 auto; padding: 0 32px; }
+
+    /* 뒤로 가기 */
+    nav { padding-top: 24px; }
+    nav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      font-size: 15px;
+      line-height: 24px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    nav a:hover { text-decoration: underline; }
+
+    /* 헤더 */
+    header { padding-top: 24px; }
+    h1 {
+      font-size: 32px;
+      line-height: 44px;
+      letter-spacing: -0.0253em;
+      font-weight: 700;
+    }
+    .meta {
+      margin-top: 24px;
+      padding: 20px 24px;
+      background: var(--bg-alt);
+      border-radius: 16px;
+      display: grid;
+      grid-template-columns: 72px minmax(0, 1fr);
+      gap: 8px 16px;
+      font-size: 15px;
+      line-height: 24px;
+    }
+    .meta dt { color: var(--text-2); font-weight: 600; }
+    .meta dd { color: var(--text); }
+    .summary { margin-top: 24px; font-size: 18px; line-height: 28px; color: var(--text); }
+
+    /* 섹션 리듬 */
+    main section { margin-top: 48px; padding-top: 48px; border-top: 1px solid var(--line); }
+    h2 {
+      font-size: 24px;
+      line-height: 32px;
+      letter-spacing: -0.023em;
+      font-weight: 700;
+    }
+    h3 {
+      margin-top: 40px;
+      font-size: 18px;
+      line-height: 26px;
+      letter-spacing: -0.002em;
+      font-weight: 600;
+    }
+    h2 + h3 { margin-top: 24px; }
+    h4 { font-size: 16px; line-height: 24px; font-weight: 600; }
+    main p, main li { color: var(--text-2); }
+    main strong { color: var(--text); font-weight: 600; }
+    h2 + *:not(h3) { margin-top: 16px; }
+    h3 + * { margin-top: 12px; }
+    p + *, ul + *, ol + *, dl + *, .table-wrap + *, figure + *, .tracks + * { margin-top: 16px; }
+    main p + h3, main ul + h3, main ol + h3, main figure + h3, main .table-wrap + h3, main .note + h3, main .results + h3, main .tracks + h3 { margin-top: 40px; }
+    main ul, main ol { padding-left: 24px; }
+    main li + li { margin-top: 8px; }
+    main li ul { margin-top: 8px; }
+    .lead { color: var(--text); font-weight: 500; }
+
+    /* 단계 목록 */
+    .steps { list-style: none; padding: 0 !important; counter-reset: step; }
+    .steps li {
+      counter-increment: step;
+      position: relative;
+      padding: 16px 20px 16px 60px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+    .steps li + li { margin-top: 8px; }
+    .steps li::before {
+      content: counter(step);
+      position: absolute;
+      left: 20px;
+      top: 16px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--blue);
+      color: #FFFFFF;
+      font-size: 14px;
+      line-height: 26px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .steps b { display: block; color: var(--text); font-weight: 600; }
+    .steps span { display: block; margin-top: 4px; color: var(--text-2); }
+
+    /* 흐름(가로 단계) */
+    .flow { list-style: none; padding: 0 !important; display: flex; flex-wrap: wrap; gap: 8px; }
+    .flow li {
+      margin: 0 !important;
+      flex: 1 1 140px;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--bg-alt);
+      font-size: 15px;
+      line-height: 24px;
+      color: var(--text-2);
+    }
+    .flow b { display: block; font-weight: 600; color: var(--text); }
+
+    /* 두 갈래 비교 */
+    .tracks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .track { padding: 20px 24px; background: var(--bg-alt); border-radius: 16px; }
+    .track dl { margin-top: 12px; font-size: 15px; line-height: 24px; }
+    .track dt { font-weight: 600; color: var(--text-2); }
+    .track dd { margin-bottom: 12px; color: var(--text); }
+    .track dd:last-child { margin-bottom: 0; }
+
+    /* 표 */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 24px; }
+    caption { text-align: left; padding: 12px 16px; font-weight: 600; color: var(--text); border-bottom: 1px solid var(--line); }
+    th, td { padding: 12px 16px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+    tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
+    thead th { background: var(--bg-alt); font-weight: 700; color: var(--text); white-space: nowrap; }
+    tbody th { font-weight: 600; color: var(--text); white-space: nowrap; }
+    td { color: var(--text-2); }
+    table.numeric th:not(:first-child), table.numeric td:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    tr.hl td, td.hl { color: var(--text); font-weight: 600; }
+    td ul { padding-left: 18px !important; }
+    td li + li { margin-top: 4px !important; }
+
+    /* 그림 */
+    figure a { display: block; border-radius: 12px; }
+    figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--bg);
+    }
+    figcaption { margin-top: 8px; font-size: 14px; line-height: 20px; color: var(--text-2); }
+    figure + figure { margin-top: 32px; }
+
+    .note {
+      padding: 12px 16px;
+      background: var(--bg-alt);
+      border-radius: 12px;
+      font-size: 15px;
+      line-height: 24px;
+      color: var(--text-2);
+    }
+
+    /* 핵심 성과 카드 */
+    .results { list-style: none; padding: 0 !important; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .results li {
+      margin: 0 !important;
+      padding: 20px 24px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+    }
+    .results li.wide { grid-column: 1 / -1; }
+    .results .num { display: block; font-size: 22px; line-height: 30px; letter-spacing: -0.019em; font-weight: 700; color: var(--blue); font-variant-numeric: tabular-nums; }
+    .results b { display: block; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--text); }
+    .results .num + b { margin-top: 4px; }
+    .results .desc { display: block; margin-top: 4px; font-size: 15px; line-height: 24px; color: var(--text-2); }
+
+    /* 사용 기술 */
+    .skills { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 16px; }
+    .skills dt { font-weight: 600; color: var(--text); }
+    .skills dd { color: var(--text-2); }
+
+    /* 푸터 */
+    footer { margin-top: 64px; border-top: 1px solid var(--line); }
+    footer .wrap {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px 24px;
+      padding-top: 32px;
+      padding-bottom: 48px;
+      font-size: 15px;
+      line-height: 24px;
+      color: var(--text-2);
+    }
+    footer a { font-weight: 600; }
+
+    @media (max-width: 600px) {
+      .wrap { padding: 0 20px; }
+      .meta { padding: 16px 20px; }
+      .tracks, .results { grid-template-columns: 1fr; }
+      .skills { grid-template-columns: 1fr; gap: 0; }
+      .skills dd + dt { margin-top: 12px; }
+      th, td { padding: 10px 12px; }
+      caption { padding: 10px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav aria-label="페이지 이동">
+      <a href="index.html#projects">← 메인으로 돌아가기</a>
+    </nav>
+
+    <header>
+      <h1>광고 소진 최적화 분석</h1>
+      <dl class="meta">
+        <dt>프로젝트</dt>
+        <dd>똑똑한 광고의 시작</dd>
+        <dt>기간</dt>
+        <dd>2025.08.22 ~ 2025.09.30 (약 6주)</dd>
+        <dt>인원</dt>
+        <dd>총 5명</dd>
+        <dt>대상</dt>
+        <dd>광고 플랫폼 기업의 광고·매체 데이터</dd>
+      </dl>
+      <p class="summary">어뷰징 탐지로 손실을 줄이고, 정제된 데이터로 데이터 기반 의사결정용 대시보드를 만들었습니다. 예측 모델로 광고 소진을 예측하고 최적 매체를 추천하는 시스템까지 구현해 우수 프로젝트상을 받았습니다.</p>
+    </header>
+
+    <main>
+      <section aria-labelledby="bg">
+        <h2 id="bg">배경과 목표</h2>
+        <ul>
+          <li><strong>배경:</strong> 정량적 데이터가 없고 도메인 지식에 기대어 결정하다 보니, 광고 소진의 비효율이 커지고 있었습니다.</li>
+          <li><strong>목표:</strong> 데이터 기반 의사결정 프레임워크를 세우고, 광고 소진량 최적화 시스템을 만들어 수익성을 높이는 것입니다.</li>
+        </ul>
+
+        <h3>5단계 로드맵</h3>
+        <p>광고 효율을 높이기 위해 아래 5단계로 진행했습니다.</p>
+        <ol class="steps">
+          <li><b>데이터 신뢰도 확보</b><span>어뷰징 탐지 로직 총 10개 적용</span></li>
+          <li><b>데이터 전처리</b><span>기존 광고 속성 재정의 (광고 도메인, 사용자 행동 깊이 기반 3단계)</span></li>
+          <li><b>가설 기반 EDA 분석</b><span>가설 검증으로 성과를 높이는 매체 유형 3가지 발견</span></li>
+          <li><b>모델링</b><span>전환율 예측 모델 구축 (광고 효율 사전 예측)</span></li>
+          <li><b>시각화 및 시스템 구현</b><span>전사용 대시보드와 광고 예측 시스템 구현</span></li>
+        </ol>
+      </section>
+
+      <section aria-labelledby="process">
+        <h2 id="process">진행 과정</h2>
+        <p>1~3단계에서는 10개 로직으로 데이터 신뢰도를 확보하고, 광고 속성을 재정의해 분석 체계를 만들었습니다. 이를 바탕으로 가설을 검증해 핵심 매체 3가지 유형을 찾았습니다.</p>
+
+        <h3>1단계. 데이터 신뢰도 확보</h3>
+        <p>총 10개의 어뷰징 탐지 로직을 적용해 데이터 신뢰도를 확보했습니다. 로직은 위험도에 따라 세 그룹으로 나눴습니다.</p>
+        <ul>
+          <li><strong>고위험군:</strong> CTIT outlier, CTIT Timing &amp; Click 간격, 클릭 폭증, IP 팬아웃 &amp; Device 팬인</li>
+          <li><strong>중위험군:</strong> 재참여 중복, 다중 참여, 클릭 과다, 매체사 단가 급증</li>
+          <li><strong>저위험군:</strong> 시간대 패턴 급변, 야간 집중 패턴</li>
+        </ul>
+        <figure>
+          <a href="img/projects/ad-1.png"><img src="img/projects/ad-1.png" width="823" height="476" loading="lazy" alt="10개 어뷰징 탐지 로직을 고위험군, 중위험군, 저위험군 순서로 거쳐 정제된 데이터가 되는 흐름도"></a>
+          <figcaption>위험도별 10개 어뷰징 탐지 로직을 거쳐 정제된 데이터(Clean Data)를 얻는 과정</figcaption>
+        </figure>
+
+        <h3>2단계. 광고 속성 재정의</h3>
+        <p>도메인별로 핵심 매체가 있을 것이라는 가설을 세웠습니다. 그래서 광고 도메인과 3단계 분류 체계를 새로 정의해 일관성과 정확성을 높였습니다.</p>
+        <ul>
+          <li><strong>광고 단계</strong> (리워드를 받기 위한 사용자 행동 깊이)
+            <ul>
+              <li>1단계 Basic Action: 단순 노출 및 클릭</li>
+              <li>2단계 Plus Action: 설치·실행 등 추가 행동 필요</li>
+              <li>3단계 Deep Action: 구매·게임 특정 미션 등 깊은 관여</li>
+            </ul>
+          </li>
+          <li><strong>광고 도메인:</strong> 특정 도메인이 광고 소진과 매출에서 뛰어난 성과를 내고 있을 것이라는 가설 아래, 광고 속성을 총 11개 도메인으로 재정의했습니다. 주요 도메인 예시는 금융/보험, 게임, 상품소비, 플랫폼 등입니다.</li>
+        </ul>
+        <figure>
+          <a href="img/projects/ad-2.png"><img src="img/projects/ad-2.png" width="823" height="464" loading="lazy" alt="광고 단계 3단계와 11개 광고 도메인으로 구성한 새로운 광고 분류 체계"></a>
+          <figcaption>새로운 광고 분류 체계: 광고 단계(행동 깊이 3단계)와 광고 도메인(11개)</figcaption>
+        </figure>
+
+        <h3>3단계. 가설 기반 EDA 분석</h3>
+        <p>신뢰도를 확보한 데이터로 핵심 매체 존재 가설을 정량적으로 검증했습니다. 그 결과 세 가지 매체 유형이 나타났습니다.</p>
+        <ul>
+          <li><strong>에이스 매체 (980):</strong> 핵심 수익을 만드는 고효율 매체</li>
+          <li><strong>멀티 매체 (563):</strong> 다양한 캠페인에서 안정적인 성과를 내는 범용 매체</li>
+          <li><strong>숨은 보석 매체 (270):</strong> 매출은 낮지만 수익률이 높아 잠재 가치가 큰 매체</li>
+        </ul>
+        <figure>
+          <a href="img/projects/ad-3.png"><img src="img/projects/ad-3.png" width="803" height="388" loading="lazy" alt="매체 유형 3가지 정의와 도메인별 수익 현황 도넛 차트, 매체별 수익 검증 표"></a>
+          <figcaption>매체 유형 정의와 검증 자료 (도메인별 수익 현황: 상품소비 43.23%, 게임 27.20%, 생활서비스 11.23%)</figcaption>
+        </figure>
+
+        <h3>4단계. 기존 광고 예측 모델 (Stacking Ensemble)</h3>
+        <ul>
+          <li>전환율을 예측할 때 자기상관성 문제가 있었습니다. ADF/ACF 검정 결과, 전통적 시계열 모델이 아닌 트리 모델을 선택했습니다.</li>
+          <li>25일 기준으로는 자기상관이 없다고 판단해, 25일 기준으로 전처리했습니다.</li>
+          <li>베이스 모델에서 시작해 앙상블 과정을 거치며 정확도를 높였습니다. 최종 모델은 스태킹 앙상블입니다.</li>
+        </ul>
+        <figure>
+          <a href="img/projects/ad-4.png"><img src="img/projects/ad-4.png" width="610" height="357" loading="lazy" alt="ADF/ACF 검정 결과: 트리 모델 선택, 25일 기준 전처리 필요"></a>
+          <figcaption>전처리: ADF/ACF 검정 결과</figcaption>
+        </figure>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="기존 광고 모델 비교 표">
+          <table class="numeric">
+            <caption>모델별 성능 비교: 베이스 모델에서 스태킹 앙상블까지</caption>
+            <thead>
+              <tr><th scope="col">모델</th><th scope="col">MAE</th><th scope="col">MSE</th><th scope="col">RMSE</th><th scope="col">R2</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>베이스 모델(평균)</td><td>0.636667</td><td>36.653333</td><td>6.043333</td><td>0.562300</td></tr>
+              <tr><td>앙상블(평균)</td><td>0.071442</td><td>3.581276</td><td>1.892426</td><td>0.626919</td></tr>
+              <tr><td>앙상블(가중치 평균)</td><td>0.071454</td><td>3.580191</td><td>1.892139</td><td>0.627032</td></tr>
+              <tr class="hl"><td>스태킹 앙상블</td><td>0.072992</td><td>3.290606</td><td>1.814003</td><td>0.657200</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>정확도 상승률은 <strong>MAE 88.5% 개선</strong>, <strong>RMSE 70.0% 개선</strong>입니다.</p>
+
+        <h3>4단계. 신규 광고 추천 모델 (LGBRanker, LightGBM)</h3>
+        <ul>
+          <li>LGBRanker로 매체 추천 순위를 예측한 뒤, LightGBM으로 조합별 전환율을 예측해 최적 매체를 최종 선정했습니다.</li>
+          <li>전체 예측보다 광고 조합별 예측에서 모델 성능이 좋아지는 것을 확인했습니다.</li>
+        </ul>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="LGBRanker 추천 성능 표">
+          <table class="numeric">
+            <caption>LGBRanker 순위 예측 성능</caption>
+            <thead>
+              <tr><th scope="col">지표</th><th scope="col">전체 모델</th><th scope="col">광고별 모델</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>hit@1</td><td>0.1538</td><td>0.3077</td></tr>
+              <tr><td>hit@3</td><td>0.2564</td><td>0.3846</td></tr>
+              <tr><td>hit@5</td><td>0.3692</td><td>0.6154</td></tr>
+              <tr class="hl"><td>hit@10</td><td>0.4538</td><td>0.6154</td></tr>
+              <tr><td>NDCG@1</td><td>0.5476</td><td>0.5558</td></tr>
+              <tr><td>NDCG@3</td><td>0.5295</td><td>0.5443</td></tr>
+              <tr><td>NDCG@5</td><td>0.5810</td><td>0.5941</td></tr>
+              <tr class="hl"><td>NDCG@10</td><td>0.6020</td><td>0.6148</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>모델은 전체 기준으로도 성능을 냈지만, 특히 광고 조합 단위에서 상위 매체를 안정적으로 찾았습니다.</p>
+        <figure>
+          <a href="img/projects/ad-6.png"><img src="img/projects/ad-6.png" width="608" height="340" loading="lazy" alt="LGBRanker 전체 모델과 광고별 모델의 hit와 NDCG 비교 및 막대그래프"></a>
+          <figcaption>LGBRanker: 전체 대비 광고 조합별 성능 비교</figcaption>
+        </figure>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="LightGBM 전환율 예측 표">
+          <table class="numeric">
+            <caption>LightGBM 전환율 예측 최종 성능</caption>
+            <thead>
+              <tr><th scope="col">구분</th><th scope="col">R2</th><th scope="col">MAE</th><th scope="col">RMSE</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Train + Valid</td><td>0.7455</td><td>0.0533</td><td>0.1208</td></tr>
+              <tr><td>Test</td><td>0.4679</td><td>0.1735</td><td>0.2499</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>1주차 신규 광고 전환율은 기존 33.5%, 모델 33.9%입니다. 전체 평균 전환율은 +0.4%p로 미세하게 개선됐지만, 광고 단위로 보면 <strong>61.5%의 광고에서 개선 효과</strong>가 있었습니다.</p>
+        <figure>
+          <a href="img/projects/ad-7.png"><img src="img/projects/ad-7.png" width="675" height="385" loading="lazy" alt="LightGBM 최종 성능과 1주차 신규 광고 전환율 비교 막대그래프, 개선 61.5% 악화 38.5% 원그래프"></a>
+          <figcaption>LightGBM: 최종 성능과 1주차 신규 광고 개선·악화 비율</figcaption>
+        </figure>
+
+        <h3>5단계. 최종 의사결정 시스템 구축</h3>
+        <p>앞 단계의 결과를 네 가지 시스템으로 묶어 비즈니스 환경을 갖췄습니다.</p>
+        <ol>
+          <li><strong>어뷰징 실시간 탐지 시스템:</strong> 10개 어뷰징 로직으로 실시간 탐지를 테스트하는 기능을 구현했습니다. 데이터 신뢰성을 확보하고 잠재적 데이터 손실을 막아 분석 토대를 강화합니다.</li>
+          <li><strong>전사용 비즈니스 대시보드:</strong> 전 직원이 공통 데이터를 공유하고 핵심 지표(KPI)를 한곳에서 봅니다. 부서별 목적에 맞는 분석과 데이터 기반 의사결정을 돕습니다.</li>
+          <li><strong>기존 광고 소진량 예측 시스템:</strong> 전체 광고 소진 현황과 소진 부족·과다를 파악해 소진 추이를 예측합니다. 징후에 미리 대응해 광고 효율 손실을 줄입니다.</li>
+          <li><strong>신규 광고 매체 추천 시스템:</strong> 광고 조합별로 매체 순위를 정한 뒤 전환율을 예측해 최적 매체를 추천합니다. 데이터가 없는 신규 광고도 효율을 미리 검증할 수 있습니다.</li>
+        </ol>
+        <p class="note">전사용 비즈니스 대시보드는 Tableau로, 어뷰징 탐지와 광고 예측·추천 시스템은 Streamlit으로 만들었습니다. Streamlit 서버가 자동으로 절전 상태가 되기 때문에, 아래 화면 캡처로 대신합니다. 화면 속 회사 로고와 사용자 이름, 접속 기록은 흐리게 처리했습니다.</p>
+        <figure>
+          <a href="img/projects/ad-8.png"><img src="img/projects/ad-8.png" width="706" height="460" loading="lazy" alt="어뷰징 실시간 탐지 대시보드: 어뷰징 탐지 수 87, 예상 손실 금액 105,026원, 어뷰징 데이터 비율 19%, 고위험 알림 7건"></a>
+          <figcaption>1. 어뷰징 실시간 탐지 시스템 (Streamlit)</figcaption>
+        </figure>
+        <figure>
+          <a href="img/projects/ad-9.png"><img src="img/projects/ad-9.png" width="705" height="460" loading="lazy" alt="전사용 비즈니스 대시보드: 수익, 매출, 전환 지표와 도메인별 수익 현황, 일별 누적 현황, 매체 표"></a>
+          <figcaption>2. 전사용 비즈니스 대시보드 (Tableau)</figcaption>
+        </figure>
+        <figure>
+          <a href="img/projects/ad-10.png"><img src="img/projects/ad-10.png" width="706" height="461" loading="lazy" alt="기존 광고 소진량 예측 시스템: 광고와 매체 선택, 누적 전환 수 표, 기간별 추이 그래프"></a>
+          <figcaption>3. 기존 광고 소진량 예측 시스템 (Streamlit)</figcaption>
+        </figure>
+        <figure>
+          <a href="img/projects/ad-11.png"><img src="img/projects/ad-11.png" width="705" height="457" loading="lazy" alt="신규 광고 매체 추천 시스템: 추천 점수 순 상위 5개 매체와 예상 전환율, 클릭수, 전환수, 수익"></a>
+          <figcaption>4. 신규 광고 매체 추천 시스템 (Streamlit)</figcaption>
+        </figure>
+      </section>
+
+      <section aria-labelledby="result">
+        <h2 id="result">핵심 성과</h2>
+        <ul class="results">
+          <li class="wide"><b>우수 프로젝트상 수상</b><span class="desc">어뷰징 탐지 로직의 신뢰성과 대시보드 활용성을 인정받았습니다.</span></li>
+          <li><span class="num">10개</span><b>데이터 신뢰도 확보</b><span class="desc">어뷰징 탐지 로직 적용</span></li>
+          <li><span class="num">11개 도메인</span><b>분석 체계 구축</b><span class="desc">광고 3단계 · 11개 도메인으로 속성 재정의</span></li>
+          <li><span class="num">3가지</span><b>핵심 매체 발견</b><span class="desc">에이스 · 멀티 · 숨은 보석 매체 유형</span></li>
+          <li><span class="num">MAE 88.5%</span><b>기존 광고 예측</b><span class="desc">스태킹 앙상블로 MAE 88.5%, RMSE 70.0% 개선</span></li>
+          <li><span class="num">61.5%</span><b>신규 광고 추천</b><span class="desc">광고 단위 61.5%에서 전환율 개선</span></li>
+          <li><span class="num">4종</span><b>의사결정 시스템</b><span class="desc">탐지 · 대시보드 · 소진 예측 · 매체 추천 시스템 구현</span></li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="skills">
+        <h2 id="skills">사용 기술</h2>
+        <dl class="skills">
+          <dt>분석·모델링</dt>
+          <dd>Python (Pandas, Scikit-learn, LightGBM, LGBRanker)</dd>
+          <dt>시각화</dt>
+          <dd>Tableau, Streamlit, Matplotlib, Seaborn</dd>
+          <dt>협업</dt>
+          <dd>Notion</dd>
+        </dl>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <div class="wrap">
+      <span>이재민</span>
+      <a href="https://github.com/jaeminlee93/jaeminlee93.github.io">GitHub에서 소스 보기</a>
+    </div>
+  </footer>
+</body>
+</html>

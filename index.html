@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>이재민 | 책임감 있게 일하는 사람</title>
+  <meta name="description" content="볼링장 매니저에서 데이터·인프라로. 이재민의 자기소개 페이지입니다.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --bg-alt: #F7F7F8;
+      --text: #171719;
+      --text-2: #46474C;
+      --text-3: #70737C;
+      --blue: #0066FF;
+      --blue-hover: #005EEB;
+      --blue-pressed: #0054D1;
+      --line: #E1E2E4;
+      --shadow: 0px 2px 4px -2px rgba(23,23,23,0.06), 0px 4px 6px -1px rgba(23,23,23,0.06);
+      --font: "Pretendard", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      font-size: 16px;
+      line-height: 26px;
+      letter-spacing: 0.0057em;
+      color: var(--text);
+      background: var(--bg);
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, ol, ul, figure { margin: 0; }
+    a { color: var(--blue); text-underline-offset: 4px; }
+    a:hover { color: var(--blue-hover); }
+    :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
+
+    .wrap { max-width: 1184px; margin: 0 auto; padding: 0 32px; }
+
+    /* ---------- 첫 화면 ---------- */
+    .hero { padding: 40px 0 32px; }
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+    .profile img {
+      flex: none;
+      display: block;
+      width: 120px;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 16px;
+      background: var(--bg-alt);
+    }
+    .profile h1 {
+      font-size: 32px;
+      line-height: 44px;
+      letter-spacing: -0.0253em;
+      font-weight: 700;
+    }
+    .purpose {
+      margin-top: 8px;
+      font-size: 22px;
+      line-height: 30px;
+      letter-spacing: -0.0194em;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .intro {
+      margin-top: 8px;
+      font-size: 16px;
+      line-height: 26px;
+      color: var(--text-2);
+    }
+
+    .strengths { margin-top: 40px; }
+    .strengths h2 {
+      font-size: 20px;
+      line-height: 28px;
+      letter-spacing: -0.012em;
+      font-weight: 600;
+    }
+    .cards {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+    .card {
+      padding: 24px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+    }
+    .metric {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+    }
+    .metric strong {
+      font-size: 24px;
+      line-height: 32px;
+      letter-spacing: -0.023em;
+      font-weight: 700;
+      color: var(--blue);
+    }
+    .metric span {
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--text-2);
+    }
+    .card h3 {
+      margin-top: 12px;
+      font-size: 20px;
+      line-height: 28px;
+      letter-spacing: -0.012em;
+      font-weight: 600;
+    }
+    .tagline {
+      margin-top: 4px;
+      font-size: 16px;
+      line-height: 26px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .where {
+      margin-top: 12px;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--text-3);
+    }
+    .evidence {
+      margin-top: 8px;
+      min-height: 48px;
+      font-size: 15px;
+      line-height: 24px;
+      color: var(--text-2);
+    }
+
+    .toggle {
+      margin-top: 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 8px 16px;
+      font: inherit;
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 600;
+      letter-spacing: 0.0145em;
+      color: var(--blue);
+      background: var(--bg);
+      border: 1px solid var(--blue);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .toggle:hover { background: var(--blue-hover); border-color: var(--blue-hover); color: #FFFFFF; }
+    .toggle:active { background: var(--blue-pressed); border-color: var(--blue-pressed); color: #FFFFFF; }
+    .toggle[aria-expanded="true"] { background: var(--blue); color: #FFFFFF; }
+    .toggle[aria-expanded="true"]:hover { background: var(--blue-hover); }
+    .toggle .sign { display: inline-block; width: 12px; text-align: center; font-size: 16px; line-height: 20px; }
+
+    /* 펼침: 높이를 0에서 내용 높이까지 부드럽게 바꾼다 */
+    .panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      visibility: hidden;
+      transition: grid-template-rows 0.3s ease, visibility 0s linear 0.3s;
+    }
+    .panel.open {
+      grid-template-rows: 1fr;
+      visibility: visible;
+      transition: grid-template-rows 0.3s ease, visibility 0s;
+    }
+    .panel-inner { overflow: hidden; min-height: 0; }
+    .star { margin-top: 20px; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+    .star li {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 15px;
+      line-height: 24px;
+      color: var(--text-2);
+    }
+    .star li b { font-weight: 600; color: var(--blue); }
+    .panel figure { margin-top: 16px; }
+    .panel img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    .panel figcaption {
+      margin-top: 8px;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--text-3);
+    }
+
+    .hobby {
+      margin-top: 24px;
+      font-size: 16px;
+      line-height: 26px;
+      color: var(--text-2);
+    }
+    .hobby b { font-weight: 600; color: var(--text); }
+
+    /* ---------- 첫 화면 아래 ---------- */
+    main { background: var(--bg-alt); }
+    section.more { padding: 56px 0 0; }
+    section.more:last-child { padding-bottom: 64px; }
+    section.more h2 {
+      font-size: 24px;
+      line-height: 32px;
+      letter-spacing: -0.023em;
+      font-weight: 700;
+    }
+
+    .timeline {
+      margin-top: 20px;
+      padding: 8px 32px;
+      list-style: none;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+    }
+    .timeline li {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 24px;
+      padding: 20px 0;
+    }
+    .timeline li + li { border-top: 1px solid var(--line); }
+    .timeline .year {
+      font-size: 16px;
+      line-height: 26px;
+      font-weight: 600;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .timeline li.now .year { color: var(--blue); }
+    .timeline .role {
+      display: block;
+      font-size: 16px;
+      line-height: 26px;
+      font-weight: 600;
+    }
+    .timeline .detail {
+      display: block;
+      margin-top: 4px;
+      font-size: 15px;
+      line-height: 24px;
+      color: var(--text-2);
+    }
+
+    .works {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .work {
+      display: flex;
+      flex-direction: column;
+      padding: 24px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+    }
+    .work h3 {
+      font-size: 18px;
+      line-height: 26px;
+      letter-spacing: -0.002em;
+      font-weight: 600;
+    }
+    .work p {
+      margin-top: 8px;
+      font-size: 15px;
+      line-height: 24px;
+      color: var(--text-2);
+    }
+    .img-link { display: block; border-radius: 12px; }
+    .img-link:hover img { border-color: var(--blue); }
+    .img-hint { margin-top: 4px; font-size: 14px; line-height: 20px; color: var(--text-2); }
+    .work { position: relative; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+    .work:hover { border-color: var(--blue); box-shadow: var(--shadow); }
+    .work:focus-within { outline: 3px solid var(--blue); outline-offset: 3px; }
+    .work-link { color: var(--text); text-decoration: none; }
+    .work-link:hover { color: var(--text); }
+    .work-link:focus-visible { outline: none; }
+    .work-link::after { content: ""; position: absolute; inset: 0; border-radius: 16px; }
+    .work .more-label { margin-top: 12px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--blue); }
+    .work .tools {
+      margin-top: auto;
+      padding-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      list-style: none;
+      padding-left: 0;
+    }
+    .work .tools li {
+      padding: 4px 8px;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--text-2);
+      background: var(--bg-alt);
+      border-radius: 8px;
+    }
+
+    footer { border-top: 1px solid var(--line); }
+    footer .wrap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding-top: 32px;
+      padding-bottom: 40px;
+      font-size: 15px;
+      line-height: 24px;
+      color: var(--text-2);
+    }
+    footer a { font-weight: 600; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .panel, .panel.open, .toggle, .work { transition: none; }
+    }
+
+    @media (max-width: 960px) {
+      .cards, .works { grid-template-columns: 1fr; }
+      .evidence { min-height: 0; }
+    }
+    @media (max-width: 600px) {
+      .wrap { padding: 0 20px; }
+      .hero { padding: 32px 0 24px; }
+      .profile { flex-direction: column; align-items: flex-start; gap: 20px; }
+      .profile img { width: 96px; height: 128px; }
+      .purpose { font-size: 20px; line-height: 28px; }
+      .strengths { margin-top: 32px; }
+      .card, .work { padding: 20px; }
+      section.more { padding-top: 48px; }
+      .timeline { padding: 4px 20px; }
+      .timeline li { grid-template-columns: 1fr; gap: 4px; padding: 16px 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <div class="profile">
+        <img src="img/profile.jpg" alt="이재민 프로필 사진" width="120" height="160">
+        <div>
+          <h1>이재민</h1>
+          <p class="purpose">앞으로 일할 회사에, 책임감 있게 일하는 사람이라는 것을 보여 줍니다.</p>
+          <p class="intro">볼링장 매니저 6년, 데이터 분석을 거쳐 지금은 네트워크 보안과 AI 인프라를 공부합니다.</p>
+        </div>
+      </div>
+
+      <section class="strengths" aria-labelledby="strengths-title">
+        <h2 id="strengths-title">저의 장점 세 가지</h2>
+        <div class="cards">
+
+          <article class="card">
+            <p class="metric"><strong>약 2배</strong><span>핸디캡 대회 주간 매출</span></p>
+            <h3>주도성</h3>
+            <p class="tagline">문제를 먼저 찾아 해결합니다.</p>
+            <p class="where">볼링장 매장 관리 매니저, 6년 2개월</p>
+            <p class="evidence">대회 참여율이 낮아 핸디캡 제도를 도입했습니다. 대회는 선착순 마감될 만큼 찼습니다.</p>
+            <button type="button" class="toggle" aria-expanded="false" aria-controls="panel-1"><span class="sign" aria-hidden="true">+</span><span class="label">주도성 자세히 보기</span></button>
+            <div class="panel" id="panel-1">
+              <div class="panel-inner">
+                <ul class="star">
+                  <li><b>상황</b><span>회원 간 실력 차이가 커서 대회 참여율이 낮았습니다.</span></li>
+                  <li><b>행동</b><span>전체 회원의 점수를 분석했습니다. 실력과 관계없이 함께 즐기는 핸디캡 제도를 기획해 도입했습니다.</span></li>
+                  <li><b>결과</b><span>대회 신청이 선착순 마감될 만큼 늘었습니다. 핸디캡 대회를 연 주간의 매출은 열지 않은 주간보다 약 2배였습니다.</span></li>
+                </ul>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <p class="metric"><strong>90%</strong><span>운영 리소스 절감</span></p>
+            <h3>책임감</h3>
+            <p class="tagline">내가 없어도 일이 돌아가게 마무리합니다.</p>
+            <p class="where">스타트업 데이터 분석 인턴, 4주</p>
+            <p class="evidence">반복 업무를 자동화하고 업무 매뉴얼을 팀에 남겼습니다.</p>
+            <button type="button" class="toggle" aria-expanded="false" aria-controls="panel-2"><span class="sign" aria-hidden="true">+</span><span class="label">책임감 근거 보기</span></button>
+            <div class="panel" id="panel-2">
+              <div class="panel-inner">
+                <ul class="star">
+                  <li><b>상황</b><span>설문 주문서를 매번 손으로 작성해 담당자에게 메일로 보냈습니다.</span></li>
+                  <li><b>행동</b><span>n8n으로 주문서 작성과 발송을 자동화했습니다. 사람이 확인하는 검수 단계를 넣고, 업무 절차를 매뉴얼(SOP)로 정리했습니다.</span></li>
+                  <li><b>결과</b><span>운영 리소스를 90% 줄였습니다. 매뉴얼이 팀에 남았습니다.</span></li>
+                </ul>
+                <figure>
+                  <a class="img-link" href="img/automation.png" target="_blank" rel="noopener"><img src="img/automation.png" alt="n8n 자동화 흐름: 파일 감지, 데이터 변환, 주문 시트 생성, 메일 자동 발송, 오류 알림 순서" width="1600" height="258" loading="lazy"></a>
+                  <figcaption>직접 만든 n8n 자동화 흐름 (그림을 누르면 크게 볼 수 있습니다)</figcaption>
+                </figure>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <p class="metric"><strong>우수상</strong><span>프로젝트 수상</span></p>
+            <h3>학습력</h3>
+            <p class="tagline">처음 쓰는 도구도 익혀서 결과를 냅니다.</p>
+            <p class="where">스마트팜 데이터 분석 프로젝트, 2주</p>
+            <p class="evidence">처음 쓴 Tableau로 대시보드 3종을 혼자 만들었습니다.</p>
+            <button type="button" class="toggle" aria-expanded="false" aria-controls="panel-3"><span class="sign" aria-hidden="true">+</span><span class="label">학습력 근거 보기</span></button>
+            <div class="panel" id="panel-3">
+              <div class="panel-inner">
+                <ul class="star">
+                  <li><b>상황</b><span>2주 안에 농장 센서 데이터로 관리용 대시보드를 만들어야 했습니다. Tableau는 처음 써 보는 도구였습니다.</span></li>
+                  <li><b>행동</b><span>AI와 검색으로 Tableau를 직접 익혔습니다. 농장 현황, 개체 관리, 설비 이상 탐지 대시보드 3종을 모두 혼자 만들었습니다.</span></li>
+                  <li><b>결과</b><span>프로젝트 우수상을 받았습니다. "현업에 바로 써도 될 것 같다"는 평가를 받았습니다.</span></li>
+                </ul>
+                <figure>
+                  <a class="img-link" href="img/projects/smartfarm-3.png" target="_blank" rel="noopener"><img src="img/projects/smartfarm-3.png" alt="Tableau 대시보드 3종: 농장 전체 현황, 개체 관리, 설비 이상 탐지 화면" width="1185" height="1179" loading="lazy"></a>
+                  <figcaption>직접 만든 Tableau 대시보드, 개인정보는 흐리게 처리 (그림을 누르면 크게 볼 수 있습니다)</figcaption>
+                </figure>
+              </div>
+            </div>
+          </article>
+
+        </div>
+
+        <p class="hobby"><b>취미는 볼링입니다.</b> 좋아하는 볼링을 일로 삼아 6년 넘게 볼링장에서 일했습니다.</p>
+      </section>
+    </div>
+  </header>
+
+  <main>
+    <section class="more" aria-labelledby="career-title">
+      <div class="wrap">
+        <h2 id="career-title">걸어온 길</h2>
+        <ol class="timeline">
+          <li><span class="year">2018</span><span><span class="role">반도체 제조 회사</span><span class="detail">공정 엔지니어, 7개월. 입사 1개월 만에 야간 파트 담당</span></span></li>
+          <li><span class="year">2019 – 2025</span><span><span class="role">볼링장</span><span class="detail">아르바이트에서 매장 관리 매니저까지, 6년 2개월</span></span></li>
+          <li><span class="year">2025</span><span><span class="role">데이터 분석 교육 과정</span><span class="detail">5개월 과정 결석 없이 수료, 기업 연계 프로젝트 4건</span></span></li>
+          <li><span class="year">2025</span><span><span class="role">스타트업</span><span class="detail">데이터 분석 인턴, 4주. 신규 서비스 MVP 런칭</span></span></li>
+          <li class="now"><span class="year">2026</span><span><span class="role">물류 회사, 그리고 지금</span><span class="detail">물류 현장 6개월 근무 후, 네트워크 보안·AI 인프라 과정 수강 중</span></span></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="more" id="projects" aria-labelledby="works-title">
+      <div class="wrap">
+        <h2 id="works-title">프로젝트</h2>
+        <div class="works">
+          <article class="work">
+            <h3><a class="work-link" href="work-ad.html">광고 소진 최적화 분석</a></h3>
+            <p>부정 클릭을 걸러내는 탐지 규칙 10개로 데이터를 정리하고, 광고 전환율 예측 모델을 만들었습니다. 우수 프로젝트상을 받았습니다.</p>
+            <p class="more-label" aria-hidden="true">프로젝트 자세히 보기</p>
+            <ul class="tools" aria-label="사용 도구"><li>Python</li><li>LightGBM</li><li>Tableau</li><li>Streamlit</li></ul>
+          </article>
+          <article class="work">
+            <h3><a class="work-link" href="work-survey.html">설문 리워드 서비스 런칭과 운영 자동화</a></h3>
+            <p>가격 구조를 티어형 패키지로 다시 설계했고, 주문 처리 흐름을 자동화해 운영 리소스를 90% 줄였습니다.</p>
+            <p class="more-label" aria-hidden="true">프로젝트 자세히 보기</p>
+            <ul class="tools" aria-label="사용 도구"><li>n8n</li><li>Google API</li><li>Slack API</li></ul>
+          </article>
+          <article class="work">
+            <h3><a class="work-link" href="work-smartfarm.html">스마트팜 이상 탐지 대시보드</a></h3>
+            <p>착유기 센서 데이터에서 질병과 설비 고장을 나눠 찾는 기준을 세우고, 사용자별 대시보드 3종을 만들었습니다.</p>
+            <p class="more-label" aria-hidden="true">프로젝트 자세히 보기</p>
+            <ul class="tools" aria-label="사용 도구"><li>Python</li><li>Tableau</li></ul>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>이재민</span>
+      <a href="https://github.com/jaeminlee93/jaeminlee93.github.io">GitHub에서 소스 보기</a>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll(".toggle").forEach(function (button) {
+      var panel = document.getElementById(button.getAttribute("aria-controls"));
+      var label = button.querySelector(".label");
+      var sign = button.querySelector(".sign");
+      var closedText = label.textContent;
+      button.addEventListener("click", function () {
+        var isOpen = button.getAttribute("aria-expanded") === "true";
+        button.setAttribute("aria-expanded", String(!isOpen));
+        panel.classList.toggle("open", !isOpen);
+        label.textContent = isOpen ? closedText : closedText.replace(/ (자세히 보기|근거 보기)$/, " 접기");
+        sign.textContent = isOpen ? "+" : "−";
+      });
+    });
+  </script>
+</body>
+</html>
