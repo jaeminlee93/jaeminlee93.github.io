@@ -316,6 +316,16 @@ async function getPrivate(request, env) {
   return json(request, 200, { username: me.username, count: items.length, items });
 }
 
+// 항목 하나 조회: 내 항목이 아니면 404 (남의 항목이 있는지조차 알려주지 않음)
+async function getItem(request, env, itemId) {
+  const me = await getUser(request, env);
+  if (!me) return json(request, 401, { error: "unauthorized" });
+  const item = await env.DB.prepare("SELECT id, title, body FROM private_items WHERE id = ? AND user_id = ?")
+    .bind(Number(itemId) || 0, me.id).first();
+  if (!item) return json(request, 404, { error: "not_found" });
+  return json(request, 200, { username: me.username, item });
+}
+
 async function listCredentials(request, env) {
   const me = await getUser(request, env);
   if (!me) return json(request, 401, { error: "unauthorized" });
@@ -352,6 +362,9 @@ export default {
       if (path === "/api/login/verify" && m === "POST") return await loginVerify(request, env);
       if (path === "/api/logout" && m === "POST") return await logout(request, env);
       if (path === "/api/private" && m === "GET") return await getPrivate(request, env);
+      if (path.startsWith("/api/private/items/") && m === "GET") {
+        return await getItem(request, env, path.slice("/api/private/items/".length));
+      }
       if (path === "/api/credentials" && m === "GET") return await listCredentials(request, env);
       if (path.startsWith("/api/credentials/") && m === "DELETE") {
         return await deleteCredential(request, env, decodeURIComponent(path.slice("/api/credentials/".length)));
