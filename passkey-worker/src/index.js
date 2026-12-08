@@ -15,19 +15,9 @@ const RP_BY_ORIGIN = {
 const CHALLENGE_TTL_MS = 5 * 60 * 1000;      // 챌린지 5분 뒤 만료
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000;  // 로그인 12시간 유지
 
-// 새 계정을 만들 때 넣는 비공개 항목 (모두 가상 데이터)
-const SEED_ITEMS = {
-  "demo-a": [
-    ["준비 중인 프로젝트 메모 (가상 데이터)", "패스키 과제를 마치면 소개 페이지에 프로젝트 카드를 하나 더 추가할 예정."],
-    ["지원 희망 회사 목록 (가상 데이터)", "가나다소프트, 라마바클라우드, 사아자데이터 (모두 만들어 낸 이름)"],
-    ["주간 회고 (가상 데이터)", "잘한 점: 매일 커밋. 아쉬운 점: 문서화가 늦음. 다음 주: 설명서 먼저 쓰기."],
-  ],
-  other: [
-    ["읽을 책 목록 (가상 데이터)", "웹 보안 입문서, 네트워크 기초서 (만들어 낸 목록)"],
-    ["알고리즘 연습 메모 (가상 데이터)", "이번 주 목표: 정렬 문제 5개, 이진 탐색 3개."],
-    ["주간 목표 (가상 데이터)", "패스키 두 개 등록하고 하나 삭제해 보기."],
-  ],
-};
+// 비공개 항목(가상 데이터)은 소스 코드에 넣지 않는다.
+// 공개 저장소에 올라가면 누구나 읽을 수 있기 때문이다.
+// 항목은 저장소에 올리지 않는 seed-private.sql 로 DB에 직접 넣는다.
 
 // ===== 공통 도우미 =====
 function corsHeaders(request) {
@@ -210,11 +200,6 @@ async function registerVerify(request, env) {
       .bind(ch.username).first().catch(() => null);
     if (!created) return json(request, 409, { error: "username_taken" });
     userId = created.id;
-    const items = SEED_ITEMS[ch.username] || SEED_ITEMS.other;
-    for (const [title, text] of items) {
-      await env.DB.prepare("INSERT INTO private_items (user_id, title, body) VALUES (?, ?, ?)")
-        .bind(userId, title, text).run();
-    }
     token = await createSession(env, userId);
   } else {
     // 기존 계정에 추가: 그 계정으로 로그인한 사람만 가능
