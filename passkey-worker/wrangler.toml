@@ -1,0 +1,9 @@
+name = "intro-passkey"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "intro-passkey"
+database_id = "133712fa-9d23-43cb-9046-2f23e25cf7df"

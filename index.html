@@ -337,12 +337,173 @@
     }
     footer a { font-weight: 600; }
 
+
+    /* ---------- 비공개 영역 (과제 8) ---------- */
+    .boundary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 56px;
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 600;
+      color: var(--text-3);
+    }
+    .boundary::before, .boundary::after { content: ""; flex: 1; border-top: 2px dashed var(--line); }
+    section.private { padding-top: 24px; }
+    .private-note { margin-top: 8px; font-size: 15px; line-height: 24px; color: var(--text-2); }
+    .vault {
+      position: relative;
+      margin-top: 20px;
+      min-height: 320px;
+      padding: 24px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .skeleton {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      filter: blur(6px);
+      user-select: none;
+    }
+    .sk-card { padding: 20px; border: 1px solid var(--line); border-radius: 12px; }
+    .sk-card span { display: block; height: 14px; margin-top: 12px; background: var(--line); border-radius: 7px; }
+    .sk-card span:first-child { margin-top: 0; width: 60%; height: 18px; }
+    .sk-card span.short { width: 40%; }
+    .lock-card {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: min(360px, calc(100% - 40px));
+      padding: 28px 24px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+    }
+    .lock-icon { font-size: 32px; line-height: 40px; }
+    .lock-card h3 { margin-top: 8px; font-size: 18px; line-height: 26px; font-weight: 600; }
+    .lock-card p { margin-top: 4px; font-size: 15px; line-height: 24px; color: var(--text-2); }
+    .btn-primary, .btn-secondary, .btn-small {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 10px 18px;
+      font: inherit;
+      font-size: 15px;
+      line-height: 22px;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .btn-primary { color: #FFFFFF; background: var(--blue); border: 1px solid var(--blue); }
+    .btn-primary:hover { background: var(--blue-hover); border-color: var(--blue-hover); }
+    .btn-primary:active { background: var(--blue-pressed); }
+    .btn-secondary { color: var(--blue); background: var(--bg); border: 1px solid var(--blue); }
+    .btn-secondary:hover { background: var(--bg-alt); }
+    .btn-small { min-height: 36px; padding: 6px 12px; font-size: 14px; line-height: 20px; color: var(--text-2); background: var(--bg); border: 1px solid var(--line); }
+    .btn-small:hover { border-color: var(--text-3); }
+    .btn-small.danger { color: #E52222; border-color: #E52222; }
+    .lock-card .btn-primary { margin-top: 16px; width: 100%; }
+    button:disabled { opacity: 0.5; cursor: wait; }
+
+    .vault-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .vault-head h3 { font-size: 20px; line-height: 28px; font-weight: 600; }
+    .private-items {
+      margin-top: 16px;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .private-items li { padding: 20px; border: 1px solid var(--line); border-radius: 12px; }
+    .private-items b { display: block; font-size: 16px; line-height: 24px; font-weight: 600; }
+    .private-items p { margin-top: 8px; font-size: 15px; line-height: 24px; color: var(--text-2); }
+    .vault h4 { margin-top: 32px; font-size: 18px; line-height: 26px; font-weight: 600; }
+    .passkeys { margin-top: 12px; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+    .passkeys li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 15px;
+      line-height: 24px;
+    }
+    .passkeys small { display: block; font-size: 14px; line-height: 20px; color: var(--text-3); }
+    .add-key { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .add-key input { flex: 1 1 220px; }
+    .vault-msg { margin-top: 12px; min-height: 24px; font-size: 15px; line-height: 24px; color: var(--text-2); }
+
+    /* 로그인 창: 뒤 화면을 흐리게 하고 창만 돋보이게 */
+    .auth-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(23, 23, 25, 0.35);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+    }
+    .auth-backdrop[hidden], .vault [hidden] { display: none; }
+    .auth-dialog {
+      position: relative;
+      width: min(420px, 100%);
+      padding: 32px 28px 24px;
+      background: var(--bg);
+      border-radius: 20px;
+      box-shadow: 0 20px 48px rgba(23, 23, 25, 0.24);
+    }
+    .auth-dialog h2 { font-size: 22px; line-height: 30px; font-weight: 700; }
+    .auth-desc { margin-top: 8px; font-size: 15px; line-height: 24px; color: var(--text-2); }
+    .auth-dialog label { display: block; margin-top: 16px; font-size: 14px; line-height: 20px; font-weight: 600; }
+    .field {
+      width: 100%;
+      min-height: 44px;
+      margin-top: 6px;
+      padding: 10px 12px;
+      font: inherit;
+      font-size: 16px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    .field:focus { outline: 2px solid var(--blue); outline-offset: 0; border-color: var(--blue); }
+    .auth-actions { display: grid; gap: 8px; margin-top: 20px; }
+    .auth-msg { margin-top: 12px; min-height: 24px; font-size: 14px; line-height: 20px; color: var(--text-2); }
+    .auth-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 40px;
+      height: 40px;
+      font-size: 24px;
+      line-height: 1;
+      color: var(--text-3);
+      background: none;
+      border: 0;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .auth-close:hover { background: var(--bg-alt); }
+
     @media (prefers-reduced-motion: reduce) {
       .panel, .panel.open, .toggle, .work { transition: none; }
     }
 
     @media (max-width: 960px) {
       .cards, .works { grid-template-columns: 1fr; }
+      .skeleton, .private-items { grid-template-columns: 1fr; }
       .evidence { min-height: 0; }
     }
     @media (max-width: 600px) {
@@ -483,6 +644,43 @@
         </div>
       </div>
     </section>
+
+    <p class="boundary wrap" aria-hidden="true">🔒 여기서부터 비공개 영역</p>
+    <section class="more private" id="private" aria-labelledby="private-title">
+      <div class="wrap">
+        <h2 id="private-title">비공개 영역</h2>
+        <p class="private-note">위쪽은 누구나 볼 수 있는 공개 영역이고, 여기부터는 패스키로 로그인한 본인만 볼 수 있습니다. 비공개 영역의 내용은 모두 직접 만들어 넣은 가상 데이터입니다.</p>
+        <div class="vault" id="vault">
+          <div id="vault-locked">
+            <div class="skeleton" aria-hidden="true">
+              <div class="sk-card"><span></span><span></span><span class="short"></span></div>
+              <div class="sk-card"><span></span><span></span><span class="short"></span></div>
+              <div class="sk-card"><span></span><span></span><span class="short"></span></div>
+            </div>
+            <div class="lock-card">
+              <p class="lock-icon" aria-hidden="true">🔒</p>
+              <h3>잠겨 있는 영역입니다</h3>
+              <p>비밀번호 없이 패스키로만 열립니다.</p>
+              <button type="button" class="btn-primary" id="open-auth">패스키로 잠금 해제</button>
+            </div>
+          </div>
+          <div id="vault-open" hidden>
+            <div class="vault-head">
+              <h3><span id="who"></span> 님의 비공개 자료</h3>
+              <button type="button" class="btn-small" id="btn-logout">로그아웃</button>
+            </div>
+            <ul class="private-items" id="private-items"></ul>
+            <h4>내 패스키</h4>
+            <ul class="passkeys" id="passkey-list"></ul>
+            <div class="add-key">
+              <input class="field" id="add-key-name" maxlength="30" placeholder="새 패스키 이름 (예: 구글 비밀번호 관리자)" aria-label="새 패스키 이름">
+              <button type="button" class="btn-secondary" id="btn-add-key">이 계정에 패스키 추가</button>
+            </div>
+            <p class="vault-msg" id="vault-msg" role="status"></p>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer>
@@ -491,6 +689,23 @@
       <a href="https://github.com/jaeminlee93/jaeminlee93.github.io">GitHub에서 소스 보기</a>
     </div>
   </footer>
+
+  <div class="auth-backdrop" id="auth-modal" hidden>
+    <div class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+      <button type="button" class="auth-close" id="auth-close" aria-label="닫기">×</button>
+      <h2 id="auth-title">패스키로 들어가기</h2>
+      <p class="auth-desc">비밀번호는 쓰지 않습니다. 기기의 화면 잠금(Windows Hello)이나 비밀번호 관리자에 저장된 패스키로 인증합니다.</p>
+      <label for="auth-username">계정 이름</label>
+      <input class="field" id="auth-username" autocomplete="username webauthn" maxlength="20" placeholder="예: demo-a">
+      <label for="auth-keyname">패스키 이름 (새로 등록할 때만)</label>
+      <input class="field" id="auth-keyname" maxlength="30" placeholder="예: 노트북 Windows Hello">
+      <div class="auth-actions">
+        <button type="button" class="btn-primary" id="btn-login">패스키로 로그인</button>
+        <button type="button" class="btn-secondary" id="btn-register">새 계정 만들고 패스키 등록</button>
+      </div>
+      <p class="auth-msg" id="auth-msg" role="status"></p>
+    </div>
+  </div>
 
   <script>
     document.querySelectorAll(".toggle").forEach(function (button) {
@@ -506,6 +721,203 @@
         sign.textContent = isOpen ? "+" : "−";
       });
     });
+  </script>
+
+  <script>
+    // ===== 과제 8: 패스키(WebAuthn) 로그인 =====
+    (function () {
+      var API = location.hostname === "localhost"
+        ? "http://127.0.0.1:8787"
+        : "https://intro-passkey.jaeminlee93.workers.dev";
+
+      var ERRORS = {
+        invalid_username: "계정 이름은 영어 소문자·숫자·하이픈으로 3~20자입니다.",
+        username_taken: "이미 있는 계정 이름입니다. 로그인하거나 다른 이름을 쓰세요.",
+        no_passkey: "이 이름으로 등록된 패스키가 없습니다.",
+        challenge_invalid_or_used: "챌린지가 만료되었거나 이미 사용되었습니다. 다시 시도하세요.",
+        unknown_credential: "등록되지 않았거나 삭제된 패스키입니다.",
+        signature_invalid: "서명 확인에 실패했습니다.",
+        verification_failed: "등록 응답 확인에 실패했습니다.",
+        last_passkey: "마지막 패스키는 지울 수 없습니다. 먼저 다른 패스키를 추가하세요.",
+        origin_not_allowed: "허용되지 않은 주소에서 요청했습니다.",
+        unauthorized: "로그인이 필요합니다.",
+        network: "서버에 연결하지 못했습니다. 서버(wrangler dev)가 켜져 있는지 확인하세요."
+      };
+
+      var $ = function (id) { return document.getElementById(id); };
+      var modal = $("auth-modal");
+      var token = null;
+      try { token = sessionStorage.getItem("passkey_token"); } catch (e) {}
+
+      function setToken(t) {
+        token = t;
+        try { t ? sessionStorage.setItem("passkey_token", t) : sessionStorage.removeItem("passkey_token"); } catch (e) {}
+      }
+
+      function errText(data) {
+        return (data && ERRORS[data.error]) || "문제가 생겼습니다. (" + ((data && data.error) || "unknown") + ")";
+      }
+
+      async function api(path, method, body) {
+        var headers = { "Content-Type": "application/json" };
+        if (token) headers.Authorization = "Bearer " + token;
+        var res;
+        try {
+          res = await fetch(API + path, { method: method || "GET", headers: headers, body: body ? JSON.stringify(body) : undefined });
+        } catch (e) {
+          console.error("[passkey] 서버 연결 실패:", API + path, e);
+          return { status: 0, data: { error: "network" } };
+        }
+        var data = {};
+        try { data = await res.json(); } catch (e) {}
+        return { status: res.status, data: data };
+      }
+
+      function supported() {
+        return window.PublicKeyCredential
+          && typeof PublicKeyCredential.parseCreationOptionsFromJSON === "function"
+          && typeof PublicKeyCredential.parseRequestOptionsFromJSON === "function";
+      }
+
+      function busy(on) {
+        ["btn-login", "btn-register", "btn-add-key"].forEach(function (id) { $(id).disabled = on; });
+      }
+
+      function openModal() {
+        modal.hidden = false;
+        $("auth-msg").textContent = supported() ? "" : "이 브라우저는 패스키를 지원하지 않습니다. 최신 Chrome이나 Edge를 써 주세요.";
+        $("auth-username").focus();
+      }
+      function closeModal() { modal.hidden = true; $("open-auth").focus(); }
+
+      // 등록: 서버 챌린지 받기 → 인증기가 키 쌍 생성 → 공개키가 담긴 응답을 서버로
+      async function register(username, keyName, msgEl) {
+        var opt = await api("/api/register/options", "POST", { username: username });
+        if (opt.status !== 200) { msgEl.textContent = errText(opt.data); return false; }
+        var cred;
+        try {
+          cred = await navigator.credentials.create({ publicKey: PublicKeyCredential.parseCreationOptionsFromJSON(opt.data) });
+        } catch (e) {
+          await api("/api/challenge/cancel", "POST", { challenge: opt.data.challenge });
+          msgEl.textContent = e.name === "NotAllowedError"
+            ? "등록을 취소했습니다. 서버에는 아무것도 저장되지 않았습니다."
+            : e.name === "InvalidStateError"
+              ? "이 저장 위치에는 이미 이 계정의 패스키가 있습니다. 다른 저장 위치를 고르세요."
+              : "등록하지 못했습니다: " + e.message;
+          return false;
+        }
+        var ver = await api("/api/register/verify", "POST", { response: cred.toJSON(), name: keyName });
+        if (ver.status !== 200) { msgEl.textContent = errText(ver.data); return false; }
+        if (ver.data.token) setToken(ver.data.token);
+        return true;
+      }
+
+      // 로그인: 서버 챌린지 받기 → 인증기가 개인키로 서명 → 서버가 공개키로 검증
+      async function login(username) {
+        var opt = await api("/api/login/options", "POST", { username: username });
+        if (opt.status !== 200) { $("auth-msg").textContent = errText(opt.data); return; }
+        var cred;
+        try {
+          cred = await navigator.credentials.get({ publicKey: PublicKeyCredential.parseRequestOptionsFromJSON(opt.data) });
+        } catch (e) {
+          $("auth-msg").textContent = e.name === "NotAllowedError" ? "로그인을 취소했습니다." : "로그인하지 못했습니다: " + e.message;
+          return;
+        }
+        var ver = await api("/api/login/verify", "POST", { response: cred.toJSON() });
+        if (ver.status !== 200) { $("auth-msg").textContent = errText(ver.data); return; }
+        setToken(ver.data.token);
+        closeModal();
+        await loadVault();
+      }
+
+      function showLocked() {
+        $("vault-open").hidden = true;
+        $("vault-locked").hidden = false;
+      }
+
+      async function loadVault() {
+        if (!token) { showLocked(); return; }
+        var p = await api("/api/private");
+        if (p.status !== 200) { setToken(null); showLocked(); return; }
+        var c = await api("/api/credentials");
+
+        $("who").textContent = p.data.username;
+        var list = $("private-items");
+        list.replaceChildren();
+        p.data.items.forEach(function (item) {
+          var li = document.createElement("li");
+          var b = document.createElement("b"); b.textContent = item.title;
+          var t = document.createElement("p"); t.textContent = item.body;
+          li.append(b, t);
+          list.append(li);
+        });
+
+        var keys = $("passkey-list");
+        keys.replaceChildren();
+        (c.data.credentials || []).forEach(function (k) {
+          var li = document.createElement("li");
+          var info = document.createElement("span");
+          var when = new Date(k.created_at.replace(" ", "T") + "Z").toLocaleString("ko-KR");
+          info.textContent = k.name;
+          var small = document.createElement("small"); small.textContent = "등록: " + when;
+          info.append(small);
+          var del = document.createElement("button");
+          del.type = "button";
+          del.className = "btn-small";
+          del.textContent = "삭제";
+          del.addEventListener("click", async function () {
+            if (!del.classList.contains("danger")) {
+              del.classList.add("danger");
+              del.textContent = "한 번 더 누르면 삭제";
+              return;
+            }
+            var r = await api("/api/credentials/" + encodeURIComponent(k.id), "DELETE");
+            $("vault-msg").textContent = r.status === 200 ? "패스키를 삭제했습니다. 이 패스키로는 더 이상 로그인할 수 없습니다." : errText(r.data);
+            await loadVault();
+          });
+          li.append(info, del);
+          keys.append(li);
+        });
+
+        $("vault-locked").hidden = true;
+        $("vault-open").hidden = false;
+      }
+
+      $("open-auth").addEventListener("click", openModal);
+      $("auth-close").addEventListener("click", closeModal);
+      modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !modal.hidden) closeModal(); });
+
+      $("btn-login").addEventListener("click", async function () {
+        busy(true);
+        try { await login($("auth-username").value.trim().toLowerCase()); } finally { busy(false); }
+      });
+
+      $("btn-register").addEventListener("click", async function () {
+        busy(true);
+        try {
+          setToken(null);
+          var ok = await register($("auth-username").value.trim().toLowerCase(), $("auth-keyname").value, $("auth-msg"));
+          if (ok) { closeModal(); await loadVault(); $("vault-msg").textContent = "계정을 만들고 패스키를 등록했습니다."; }
+        } finally { busy(false); }
+      });
+
+      $("btn-add-key").addEventListener("click", async function () {
+        busy(true);
+        try {
+          var ok = await register("", $("add-key-name").value, $("vault-msg"));
+          if (ok) { $("add-key-name").value = ""; await loadVault(); $("vault-msg").textContent = "패스키를 추가했습니다."; }
+        } finally { busy(false); }
+      });
+
+      $("btn-logout").addEventListener("click", async function () {
+        await api("/api/logout", "POST");
+        setToken(null);
+        showLocked();
+      });
+
+      loadVault();
+    })();
   </script>
 </body>
 </html>
