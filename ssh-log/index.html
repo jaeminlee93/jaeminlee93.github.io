@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file: https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>로그 먼저보기 | SSH 로그인 실패 기록 정리기</title>
+  <meta name="description" content="보안 로그를 처음 보는 사람이 SSH 로그인 실패 기록에서 어떤 IP부터 볼지 정리해 주는 앱입니다.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>로그 먼저보기</h1>
+      <p class="help">이 앱은 보안 로그를 처음 보는 사람이 SSH 로그인 실패 기록에서 <strong>어떤 IP부터 볼지</strong> 정하도록 돕습니다.</p>
+      <p class="paper">바탕이 된 논문: <a href="https://jaeminlee93.github.io/paper.html">SSH 무차별 대입 공격에서 사용자명 다양성과 로그인 실패 횟수의 관계</a>. 논문에서 쓴 두 기준, 실패 횟수와 사용자명 수를 함께 봅니다.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section aria-labelledby="step1">
+      <h2 id="step1"><span class="step">1</span>로그 넣기</h2>
+      <p class="hint">로그가 없으면 예시로 먼저 해 보세요. 넣은 로그는 이 브라우저 안에서만 계산하고 어디로도 보내지 않습니다.</p>
+      <div class="actions">
+        <button type="button" class="primary" id="use-sample">예시 불러오기</button>
+        <button type="button" id="pick-file">파일 열기</button>
+        <input type="file" id="file" accept=".log,.txt,text/plain" hidden>
+      </div>
+      <label for="log">또는 로그 붙여 넣기 (리눅스의 <code>/var/log/auth.log</code>나 <code>/var/log/secure</code>)</label>
+      <textarea id="log" rows="6" spellcheck="false" autocomplete="off" placeholder="Dec 10 06:55:48 server sshd[24200]: Failed password for root from 203.0.113.1 port 38926 ssh2"></textarea>
+      <div class="actions">
+        <button type="button" class="primary" id="run">정리하기</button>
+        <button type="button" id="clear">지우기</button>
+      </div>
+      <p class="message" id="message" role="status"></p>
+    </section>
+
+    <div id="result" hidden>
+      <section aria-labelledby="step2">
+        <h2 id="step2" tabindex="-1"><span class="step">2</span>먼저 볼 IP 고르기</h2>
+        <p class="summary" id="summary"></p>
+        <p class="hint">점이나 표의 IP를 누르면 어떤 이름을 시도했는지 보입니다. 순서는 볼 차례일 뿐, 공격이라는 판정이 아닙니다.</p>
+
+        <div class="split">
+          <figure>
+            <figcaption>IP별 사용자명 수와 실패 횟수</figcaption>
+            <ul class="legend">
+              <li><svg viewBox="-8 -8 16 16" aria-hidden="true"><circle class="many" r="6"/></svg>여러 이름형</li>
+              <li><svg viewBox="-8 -8 16 16" aria-hidden="true"><path class="focus" d="M0-7 7 0 0 7-7 0Z"/></svg>한 이름 집중형</li>
+              <li><svg viewBox="-8 -8 16 16" aria-hidden="true"><circle class="few" r="5"/></svg>기록 적음</li>
+            </ul>
+            <div class="chart"><svg id="chart" viewBox="0 0 520 360" role="group" aria-label="가로는 사용자명 수, 세로는 실패 횟수인 산점도"></svg><div class="tip" id="tip" hidden></div></div>
+          </figure>
+          <article class="detail" id="detail" aria-live="polite"></article>
+        </div>
+
+        <div class="table-head">
+          <label for="sort">정렬</label>
+          <select id="sort">
+            <option value="order">두 기준 함께 (추천)</option>
+            <option value="failures">실패 횟수 많은 순</option>
+            <option value="users">사용자명 많은 순</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col" class="num">볼 순서</th><th scope="col">IP</th><th scope="col" class="num">실패 횟수</th><th scope="col" class="num">사용자명 수</th><th scope="col">유형</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p class="hint" id="table-note"></p>
+        <details>
+          <summary>순서와 유형은 어떻게 정하나요?</summary>
+          <ul>
+            <li><b>볼 순서:</b> 실패 횟수 순위와 사용자명 수 순위를 더해, 합이 작은 IP부터 놓습니다.</li>
+            <li><b>한 이름 집중형:</b> 실패가 3회 이상이고, 80% 이상을 이름 하나에 시도했습니다.</li>
+            <li><b>여러 이름형:</b> 실패가 3회 이상이고, 여러 이름에 나누어 시도했습니다.</li>
+            <li><b>기록 적음:</b> 실패가 2회 이하라 유형을 나누지 않습니다.</li>
+          </ul>
+          <p>실패 횟수와 사용자명 수를 세는 방법, 3회 기준은 논문과 같습니다. 순위를 더하는 방법과 80% 기준은 이 앱에서 정했습니다.</p>
+        </details>
+      </section>
+
+      <section aria-labelledby="step3">
+        <h2 id="step3"><span class="step">3</span>논문과 비교하고 내려받기</h2>
+        <p class="verdict" id="verdict"></p>
+        <div class="table-wrap">
+          <table class="compare">
+            <thead><tr><th scope="col">비교</th><th scope="col">내 로그</th><th scope="col">논문</th></tr></thead>
+            <tbody id="compare"></tbody>
+          </table>
+        </div>
+        <p class="hint">순위상관은 두 값의 순위가 얼마나 같이 움직이는지 나타냅니다. 1에 가까울수록 사용자명이 많은 IP가 실패도 많습니다.</p>
+        <p class="hint">논문은 서버 한 대의 약 4시간 기록, IP 23개로 얻은 결과입니다. 다른 로그에서는 다를 수 있습니다.</p>
+        <div class="actions"><button type="button" class="primary" id="download">결과 표 내려받기 (CSV)</button></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="wrap">
+    <p>만든 사람: <a href="https://jaeminlee93.github.io/">이재민</a> (AI와 함께 만들었습니다)</p>
+    <p>예시 데이터: <a href="https://github.com/logpai/loghub">LogHub</a> OpenSSH 공개 로그. IP와 사람 이름처럼 보이는 사용자명은 예시 값으로 바꿨습니다.</p>
+  </footer>
+
+  <script src="core.js"></script>
+  <script src="sample.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -376,8 +376,6 @@
     .number small, .ability small { display: block; margin-top: 12px; font-size: 14px; line-height: 20px; color: var(--text-3); }
     .ability h3 { font-size: 18px; line-height: 26px; font-weight: 600; }
     .works.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .work.empty { border-style: dashed; background: transparent; }
-    .work.empty:hover { border-color: var(--line); box-shadow: none; }
     .doc-links { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 16px; padding: 0; list-style: none; font-weight: 600; }
     .more-wrap .strengths { margin-top: 56px; }
     .more-wrap .strengths h2 { font-size: 24px; line-height: 32px; letter-spacing: -0.023em; font-weight: 700; }
@@ -635,9 +633,10 @@
             <p>공격 IP 23개의 공개 기록에서, 시도한 사용자명이 많을수록 로그인 실패도 많은지 확인했습니다. 순위상관은 0.73이었고, 표본이 작다는 한계도 함께 적었습니다. AI와 협업해 썼습니다.</p>
             <p class="more-label" aria-hidden="true">논문 읽기</p>
           </article>
-          <article class="work empty">
-            <h3>앱: 준비 중</h3>
-            <p>과정의 마지막 앱 과제를 마치면 이 자리에 올립니다. 예정일은 아직 정해지지 않았습니다.</p>
+          <article class="work">
+            <h3><a class="work-link" href="ssh-log/">앱: 로그 먼저보기</a></h3>
+            <p>이 앱은 보안 로그를 처음 보는 사람이 SSH 로그인 실패 기록에서 어떤 IP부터 볼지 정하도록 돕습니다. 논문에서 쓴 실패 횟수와 사용자명 수로 순서를 정리합니다. AI와 함께 만들었습니다.</p>
+            <p class="more-label" aria-hidden="true">앱 써 보기</p>
           </article>
         </div>
       </div>

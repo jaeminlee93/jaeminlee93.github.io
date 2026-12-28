@@ -13,7 +13,8 @@ SKT ALEPH 과제 1 · 자기소개 웹사이트 개발
 |---|---|
 | `index.html` `#story` | 고난에서 시작해 나아진 현재로 끝나는 이야기 |
 | `index.html` `#numbers` | 출처가 있는 수치와 승인한 문장. `AUTO:START`와 `AUTO:END` 사이는 자동 갱신 프로그램이 다시 만듭니다. |
-| `index.html` `#featured` | 논문과 앱 자리 |
+| `index.html` `#featured` | 논문과 앱 |
+| `ssh-log/` | 논문 결과를 적용한 앱 "로그 먼저보기" (BR-B) |
 | `paper.html` | 과제 10 논문 |
 | `docs/` | 이력서, 자기소개서, 경력기술서 |
 
